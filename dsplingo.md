@@ -201,8 +201,8 @@ Use the [unwrapped phase](#dsp-phase-001) $\phi_H(f)$ of the
 | **Phase delay** | $-\phi_H(f)/f$ | Phase defined and $f\ne 0$ |
 | **Group delay** | $-d\phi_H(f)/df$ | Phase differentiable at $f$ |
 
-When reporting phase delay, state a reference frequency and its unwrapped
-phase for each band over which phase is continuous. Adding one cycle to
+When reporting phase delay, state a frequency and its unwrapped phase
+for each band over which phase is continuous. Adding one cycle to
 the phase changes phase delay by $-1/f$ seconds and leaves group delay unchanged.
 
 ## 5. Convolution and correlation
@@ -265,9 +265,9 @@ $$
 
 ### Amplitude-preserving envelope
 
-At a positive **carrier frequency** $f_c$, the default **carrier reference**
-$e^{j2\pi f_ct}$ is a unit phasor with zero phase at $t=0$. Equations in
-this section use that reference unless stated otherwise.
+A **carrier reference** is a unit phasor rotating at a positive
+**carrier frequency** $f_c$. The default $e^{j2\pi f_ct}$ has zero phase
+at $t=0$. Equations in this section use that default unless stated otherwise.
 
 Use the **amplitude-preserving envelope** $x_b$ with $x_b=I+jQ$. A constant
 $x_b$ of magnitude $A$ gives a real sinusoid of peak amplitude $A$.
@@ -355,6 +355,9 @@ on a common time axis $t$ with the same origin and rate. Measure both
 offsets as reference 2 minus reference 1. The **carrier frequency offset**
 $\Delta f$ is the frequency difference in Hz. The **carrier phase offset**
 $\phi_0$ is the phase difference in cycles at $t=0$.
+
+If reference 1 is the default $e^{j2\pi f_ct}$, reference 2 is
+$e^{j2\pi((f_c+\Delta f)t+\phi_0)}$.
 
 To express the same signal relative to reference 2, rotate its
 amplitude-preserving envelope by $-(\Delta f t+\phi_0)$ cycles.
@@ -591,7 +594,7 @@ The dBFS reference power is a DSPlingo convention.
 | carrier frequency $f_c$ | [DSP-BB-001](#dsp-bb-001) |
 | carrier frequency offset $\Delta f$ | [DSP-BB-007](#dsp-bb-007) |
 | carrier phase offset $\phi_0$ | [DSP-BB-007](#dsp-bb-007) |
-| carrier reference $e^{j2\pi f_ct}$ | [DSP-BB-001](#dsp-bb-001) |
+| carrier reference | [DSP-BB-001](#dsp-bb-001) |
 | correlation sum $r_{yx}[\ell]$ | [DSP-CORR-001](#dsp-corr-001) |
 | dB re 1 | [DSP-PWR-004](#dsp-pwr-004) |
 | dBFS | [DSP-PWR-005](#dsp-pwr-005) |

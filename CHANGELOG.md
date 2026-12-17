@@ -7,16 +7,18 @@ The reference now has 42 conventions and 49 defined terms.
 - [DSP-BB-007](dsplingo.md#dsp-bb-007) defines carrier frequency and phase
   offsets on a common time axis and shows how to change the carrier reference
   for the same signal or a delayed copy.
-- [DSP-BB-001](dsplingo.md#dsp-bb-001) and [DSP-BB-003](dsplingo.md#dsp-bb-003)
-  make the default zero initial phase explicit. [DSP-BB-006](dsplingo.md#dsp-bb-006)
+- [DSP-BB-001](dsplingo.md#dsp-bb-001) defines a carrier reference and
+  defaults to zero initial phase. [DSP-BB-003](dsplingo.md#dsp-bb-003) uses
+  that default for downconversion. [DSP-BB-006](dsplingo.md#dsp-bb-006)
   specifies zero carrier phase at the impulse when forming the impulse response
   envelope, even when the input and output share another initial phase.
-- [DSP-UNIT-001](dsplingo.md#dsp-unit-001) distinguishes instantaneous frequency
-  from the derivative of phase relative to a carrier. [DSP-PHASE-001](dsplingo.md#dsp-phase-001)
+- [DSP-UNIT-001](dsplingo.md#dsp-unit-001), now titled *Frequency, time, and phase*,
+  distinguishes instantaneous frequency from the derivative of phase relative to a carrier.
+- [DSP-PHASE-001](dsplingo.md#dsp-phase-001), now titled *Wrapped and unwrapped phase*,
   defines phase extraction on a chosen interval and explains unwrapped phase.
-- [DSP-DELAY-002](dsplingo.md#dsp-delay-002) requires a reference frequency
-  and unwrapped phase for phase delay and explains why group delay is
-  independent of that choice.
+- [DSP-DELAY-002](dsplingo.md#dsp-delay-002) now requires phase delay reports
+  to give a frequency and its unwrapped phase for each band where phase is
+  continuous. It explains why adding a cycle leaves group delay unchanged.
 - [DSP-FREQ-002](dsplingo.md#dsp-freq-002) defines spectral support.
   [DSP-XFRM-001](dsplingo.md#dsp-xfrm-001) defines impulse response, and
   [DSP-XFRM-002](dsplingo.md#dsp-xfrm-002) clarifies how to label transforms
