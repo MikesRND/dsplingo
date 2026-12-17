@@ -1,0 +1,9 @@
+/plan/
+/build/
+/dist/
+*.egg-info/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]

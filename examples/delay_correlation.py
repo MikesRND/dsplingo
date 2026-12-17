@@ -1,0 +1,47 @@
+"""Measure phase shift and correlation lag for the same two-sample delay."""
+
+import numpy as np
+from graphion import Ctx
+from graphion.dsp.blocks import SampleDelay
+
+from dsplingo import peak, wrap
+
+RATE = 8_000
+FREQUENCY = 1_000
+DELAY = 2
+FRAME = 32
+
+
+def delayed(x):
+    """Delay whole frames, preserving the input sample format."""
+    delay = SampleDelay(delay=DELAY)
+    delay.setup(Ctx(rate=RATE, n=FRAME, channels=1, dtype=x.dtype))
+    y = np.empty_like(x)
+    for start in range(0, len(x), FRAME):
+        frame = slice(start, start + FRAME)
+        delay.x = x[None, frame]
+        y[frame] = delay.run()[0]
+    return y
+
+
+def measure():
+    """Measure phase on a tone and lag on an isolated pulse."""
+    tone = np.exp(2j * np.pi * FREQUENCY * np.arange(FRAME) / RATE)
+    shifted = delayed(tone)
+    phase = np.angle(shifted[DELAY] / tone[DELAY]) / (2 * np.pi)
+
+    # The delayed pulse crosses a frame boundary.
+    x = np.zeros(2 * FRAME, dtype=complex)
+    x[FRAME - 3 : FRAME] = [1, 1 + 2j, -1j]
+    y = delayed(x)
+    return phase, peak(y, x), peak(1j * y, x)
+
+
+if __name__ == "__main__":
+    phase, (lag, value), (rotated_lag, rotated) = measure()
+    print(f"Delay at {RATE:,} samples/s     {DELAY} samples ({1e6 * DELAY / RATE:g} µs)")
+    print(
+        f"Phase at {FREQUENCY:,} Hz           {wrap(phase, -0.5):+.2f} cycles centered, {wrap(phase, 0):.2f} in [0, 1)"
+    )
+    print(f"Pulse correlation           {value:g} at lag {lag:+d} samples")
+    print(f"After +0.25 cycles on y     {rotated:g} at lag {rotated_lag:+d} samples")

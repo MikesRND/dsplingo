@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsplingo"
+version = "0.1.0.dev0"
+description = "A concise reference for DSP semantics and conventions with numerical examples."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["numpy>=2.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.data-files]
+"share/doc/dsplingo" = ["dsplingo.md"]
+"share/doc/dsplingo/diagrams" = ["diagrams/*.drawio.svg"]
+
+[tool.uv.sources]
+graphion = { git = "https://github.com/MikesRND/graphion.git", rev = "3c240e2ad04b70626529cd1856824d54c157dea3" }
+
+[dependency-groups]
+dev = ["graphion", "chainfix[arrays]==0.2.0", "pyrefly", "pytest", "ruff", "scipy"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = [
+    "E4", "E7", "E9", "F", "I", "B", "C4", "NPY", "PERF", "PIE", "RUF",
+    "SIM", "UP", "D", "ERA", "FIX", "PGH003", "PGH004",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.pyrefly]
+project-includes = ["src", "examples", "scripts", "tests"]
+search-path = ["src", "."]
+python-version = "3.14"
+check-unannotated-defs = true
+infer-return-types = "checked"
+
+[tool.pyrefly.errors]
+unused-ignore = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["--import-mode=importlib"]

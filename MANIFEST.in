@@ -1,0 +1,3 @@
+include AGENTS.md CHANGELOG.md justfile uv.lock
+recursive-include examples *.py
+recursive-include scripts *.py
