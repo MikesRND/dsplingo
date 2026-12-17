@@ -26,6 +26,6 @@ def downconvert(envelope):
 if __name__ == "__main__":
     original = 0.6 + 0.8j
     filtered, recovered = downconvert(original)
-    print(f"Original envelope    {original:g}")
+    print(f"Original x_b         {original:g}")
     print(f"After filtering      {filtered[0]:g}")
-    print(f"After gain of 2      {recovered[0]:g}")
+    print(f"Recovered x_b        {recovered[0]:g}")

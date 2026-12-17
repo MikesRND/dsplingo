@@ -13,7 +13,7 @@ FRAME = 32
 
 
 def delayed(x):
-    """Delay whole frames, preserving the input sample format."""
+    """Delay samples across frame boundaries, preserving the sample format."""
     delay = SampleDelay(delay=DELAY)
     delay.setup(Ctx(rate=RATE, n=FRAME, channels=1, dtype=x.dtype))
     y = np.empty_like(x)
@@ -25,7 +25,7 @@ def delayed(x):
 
 
 def measure():
-    """Measure phase on a tone and lag on an isolated pulse."""
+    """Measure phase shift on a tone and lag on an isolated pulse."""
     tone = np.exp(2j * np.pi * FREQUENCY * np.arange(FRAME) / RATE)
     shifted = delayed(tone)
     phase = np.angle(shifted[DELAY] / tone[DELAY]) / (2 * np.pi)
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     phase, (lag, value), (rotated_lag, rotated) = measure()
     print(f"Delay at {RATE:,} samples/s     {DELAY} samples ({1e6 * DELAY / RATE:g} µs)")
     print(
-        f"Phase at {FREQUENCY:,} Hz           {wrap(phase, -0.5):+.2f} cycles centered, {wrap(phase, 0):.2f} in [0, 1)"
+        f"Phase shift at {FREQUENCY:,} Hz     {wrap(phase, -0.5):+.2f} cycles centered, {wrap(phase, 0):.2f} in [0, 1)"
     )
-    print(f"Pulse correlation           {value:g} at lag {lag:+d} samples")
+    print(f"Correlation sum peak        {value:g} at lag {lag:+d} samples")
     print(f"After +0.25 cycles on y     {rotated:g} at lag {rotated_lag:+d} samples")

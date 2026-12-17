@@ -1,9 +1,12 @@
 # DSPlingo — DSP Semantics and Conventions
 
-**Unreleased pilot** · [Convention Index](#convention-index) · [Conversions](#conversions) · [References](#references)
+**Unreleased pilot** · [Convention Index](#convention-index) · [Defined Terms](#defined-terms) · [Conversions](#conversions) · [References](#references)
 
 Adopt the conventions you need. State local choices where they affect
 interpretation and give the conversion at each interface.
+
+A term in **bold** is defined where it appears and keeps that meaning
+throughout DSPlingo. [Defined Terms](#defined-terms) links to each definition.
 
 ## 1. Notation and units
 
@@ -11,37 +14,41 @@ interpretation and give the conversion at each interface.
 
 ### Frequency, time and phase
 
-Express frequency $f$ in Hz, time $t$ and delay $\tau$ in seconds,
-and phase $\phi$ in cycles. One cycle is $2\pi$ radians.
+Express **frequency** $f$ in Hz, time $t$ and [delay](#dsp-delay-001) $\tau$ in seconds,
+and **phase** $\phi$ in cycles. One cycle is $2\pi$ radians.
 
 <a name="dsp-unit-002"></a>
 
 ### Uniform sampling
 
-At $f_s$ samples/s, the sample period is $T_s=1/f_s$ and $x[n]=x(nT_s)$.
-A delay of $\tau$ seconds is $d=\tau f_s$ samples, possibly fractional.
+At a **sample rate** $f_s$ in samples/s, the **sample period** $T_s$ is
+$1/f_s$ seconds and $x[n]=x(nT_s)$. For a delay of $\tau$ seconds, the
+**delay in samples** $d$ is $\tau f_s$, possibly fractional.
 
 <a name="dsp-unit-003"></a>
 
 ### Normalized frequency
 
-Use $\nu=f/f_s$ in cycles/sample. A 1 kHz tone at 8,000 samples/s
-advances by $0.125$ cycles per sample.
+Use **normalized frequency** $\nu$ in cycles/sample, where $\nu=f/f_s$.
+A 1 kHz tone at 8,000 samples/s advances by $0.125$ cycles per sample.
 
 <a name="dsp-unit-004"></a>
 
 ### Phasor rotation
 
-Use $e^{j2\pi\phi}$ with $j^2=-1$. Positive frequency rotates counterclockwise
-in the I/Q plane, with I to the right and Q upward.
+Use the **unit phasor** $e^{j2\pi\phi}$ with $j^2=-1$. Each **I/Q component**
+of a complex signal is either its real part I or its imaginary part Q.
+With I to the right and Q upward, positive frequency rotates the phasor
+counterclockwise.
 
 <a name="dsp-unit-005"></a>
 
 ### Signal roles
 
-Use $x$ for the reference and $y$ for the observation. Write $x_p$ for a
-real passband signal, $x_a$ for its analytic signal, and $x_b$ for its
-complex baseband envelope.
+When comparing two signals, call them the **reference signal** $x$ and the
+**observed signal** $y$. For a **real passband signal** $x_p$, write $x_a$ for
+its [analytic signal](#dsp-bb-002) and $x_b$ for its
+[amplitude-preserving envelope](#dsp-bb-001).
 
 ## 2. Frequency and bandwidth
 
@@ -49,8 +56,12 @@ complex baseband envelope.
 
 ### Aliasing and bin order
 
-Frequencies separated by integer multiples of $f_s$ produce identical
-sampled phasors. Use $[0,1)$ for native DFT order and $[-1/2,1/2)$ for
+With the same initial phase, unit phasors at frequencies separated by integer
+multiples of $f_s$ have identical samples. The **Nyquist frequency** is $f_s/2$.
+A **Nyquist interval** is any half-open frequency interval of width $f_s$,
+such as $[-f_s/2,f_s/2)$.
+
+Use $[0,1)$ for native DFT order and $[-1/2,1/2)$ for
 centered order in cycles/sample. For even lengths, the centered Nyquist
 bin occurs once at $-f_s/2$.
 
@@ -58,9 +69,15 @@ bin occurs once at $-f_s/2$.
 
 ### Bandwidth and band edges
 
-Measure bandwidth $B$ in Hz on the positive-frequency side for real signals
+Measure **bandwidth** $B$ in Hz on the positive-frequency side for real signals
 and across the full band for complex signals. A symmetric real passband
-has positive edges $f_c\pm B/2$. Its envelope spans $[-B/2,B/2]$.
+has positive edges $f_c\pm B/2$. Its
+[amplitude-preserving envelope](#dsp-bb-001) $x_b$ spans $[-B/2,B/2]$.
+
+A real passband signal has **separated bands** when the spectrum of $x_b$,
+shifted up by $f_c$, lies entirely above DC. Its mirror then lies entirely
+below DC. For $x_b$ with spectral support within $[-B/2,B/2]$,
+$B/2 \lt f_c$ suffices. A 3 dB bandwidth alone does not guarantee this.
 
 <a name="dsp-freq-003"></a>
 
@@ -68,7 +85,7 @@ has positive edges $f_c\pm B/2$. Its envelope spans $[-B/2,B/2]$.
 
 Name the measure, such as spectral support, 3 dB, null-to-null, occupied
 bandwidth (state the power percentage), or equivalent noise bandwidth
-(state the reference gain and whether the integral is one-sided or two-sided).
+(state the gain used for normalization and the frequency range of integration).
 
 ## 3. Fourier transforms
 
@@ -82,6 +99,9 @@ $$
 X(f)=\int_{-\infty}^{\infty} x(t)e^{-j2\pi ft}\thinspace dt,\qquad
 x(t)=\int_{-\infty}^{\infty} X(f)e^{j2\pi ft}\thinspace df.
 $$
+
+For a linear time-invariant system, the **frequency response** $H$ is the
+Fourier transform of the impulse response $h$, where that transform exists.
 
 <a name="dsp-xfrm-002"></a>
 
@@ -110,9 +130,9 @@ $$
 
 ### Fourier series
 
-Average $x$ times the negative-exponent phasor over one period to obtain
+Average $x$ times the negative-exponent unit phasor over one period to obtain
 coefficient $c_k$. Synthesize by summing $c_k$ times the positive-exponent
-phasor with no further scaling.
+unit phasor with no further scaling.
 
 | Period | Analysis | Synthesis | Harmonics |
 |---|---|---|---|
@@ -125,10 +145,10 @@ phasor with no further scaling.
 
 ### Wrapped phase
 
-To express phase $q$ in the half-open interval $[a,a+1)$, use
+To express phase $\phi$ in the half-open interval $[a,a+1)$, use
 
 $$
-\mathrm{wrap}_a(q)=q-\lfloor q-a\rfloor.
+\mathrm{wrap}_a(\phi)=\phi-\lfloor\phi-a\rfloor.
 $$
 
 State the interval. Prefer $[-1/2,1/2)$ for differences and use $[0,1)$
@@ -139,8 +159,9 @@ rotation as $0.75$ cycles.
 
 ### Positive delay
 
-A positive delay $\tau$ shifts the observation later. For a component
-rotating as $e^{j2\pi ft}$, the unwrapped phase shift is negative at positive frequency.
+A positive **delay** $\tau$ places the observed signal later than the
+reference signal. For the unit phasor $e^{j2\pi ft}$, the unwrapped phase
+shift is negative at positive frequency.
 
 $$
 y(t)=x(t-\tau),\qquad \Delta\phi(f)=-f\tau.
@@ -150,8 +171,8 @@ $$
 
 ### Phase and group delay
 
-Use the unwrapped phase $\phi_H(f)$ of the transfer function in cycles.
-Both delays are in seconds.
+Use the unwrapped phase $\phi_H(f)$ of the
+[frequency response](#dsp-xfrm-001) in cycles. Both delays are in seconds.
 
 | Quantity | Value | Condition |
 |---|---|---|
@@ -175,12 +196,16 @@ $$
 
 ### Correlation lag
 
-Put the observation first and conjugate the reference. For an isolated
-pulse $x$ and a copy $y$ delayed by $d$ samples, the magnitude of the
-full, unnormalized correlation peaks at lag $\ell=d$.
+Put the [observed signal](#dsp-unit-005) first and conjugate the reference
+signal. In the unnormalized **correlation sum** $r_{yx}[\ell]$, the integer
+**lag** $\ell$ in samples pairs $y[n+\ell]$ with $x[n]$. A positive lag
+selects a later observed sample.
+
+For an isolated pulse $x$ and a copy $y$ delayed by an integer $d$ samples,
+the magnitude of the full correlation sum peaks at $\ell=d$.
 
 $$
-R_{yx}[\ell]=\sum_n y[n+\ell]x^\ast[n].
+r_{yx}[\ell]=\sum_n y[n+\ell]x^\ast[n].
 $$
 
 For the pulse $[1,1+2j,-j]$ starting at $n=29$, a two-sample delay
@@ -194,15 +219,15 @@ gives a peak of 7 at lag $+2$.
 
 The discrete-time Fourier transform over lag of the
 [correlation sum](#dsp-corr-001) is $Y X^\ast$, where $Y$ and $X$
-are the transforms of the observation and reference.
+are the transforms of the observed and reference signals.
 
 <a name="dsp-corr-003"></a>
 
 ### Correlation of random signals
 
-For jointly wide-sense stationary signals, use the ensemble expectation.
-Label finite-record estimates and specify their normalization and any
-mean removal.
+For jointly wide-sense stationary signals, the **ensemble correlation**
+$R_{yx}[\ell]$ is the expectation below. Label finite-record estimates and
+specify their normalization and any mean removal.
 
 $$
 R_{yx}[\ell]=\mathbb{E}\lbrace y[n+\ell]x^\ast[n]\rbrace.
@@ -214,7 +239,9 @@ $$
 
 ### Amplitude-preserving envelope
 
-At carrier frequency $f_c \gt 0$, use $x_b=I+jQ$. A constant envelope of
+At carrier frequency $f_c \gt 0$, use the **carrier reference**
+$e^{j2\pi f_ct}$, whose phase is zero at the chosen origin $t=0$, and the
+**amplitude-preserving envelope** $x_b$ with $x_b=I+jQ$. A constant $x_b$ of
 magnitude $A$ gives a real sinusoid of peak amplitude $A$.
 
 $$
@@ -226,18 +253,21 @@ $$
 
 ### Analytic signal
 
-Use $x_a=x_p+j\mathcal{H}\lbrace x_p\rbrace$ with Hilbert response
-$-j\thinspace\mathrm{sgn}(f)$. This doubles positive-frequency amplitudes,
-removes negative frequencies, and preserves DC. For sampled signals, use a
-zero Hilbert response at Nyquist to preserve that component as well.
+Form the **analytic signal** $x_a$ as
+$x_a=x_p+j\mathcal{H}\lbrace x_p\rbrace$, where the Hilbert transform has
+frequency response $-j\thinspace\mathrm{sgn}(f)$. This doubles
+positive-frequency amplitudes, removes negative frequencies, and preserves DC.
+For sampled signals, set the Hilbert frequency response to zero at the Nyquist
+frequency to preserve content there as well.
 
 <a name="dsp-bb-003"></a>
 
 ### Downconversion gain
 
-For separated bands, mix the real input down and low-pass filter with
-unity gain over the envelope band and zero gain over the image.
-For analytic input, use
+For [separated bands](#dsp-freq-002), multiply the real passband signal by
+$e^{-j2\pi f_ct}$, low-pass filter with unity gain over the band of $x_b$
+and zero gain over the image, and double the result.
+For the analytic signal, use
 $x_b(t)=x_a(t)e^{-j2\pi f_ct}$ directly.
 
 $$
@@ -248,19 +278,19 @@ $$
 
 ### Passband and envelope power
 
-For separated positive and negative bands, the long-term mean-square
-powers satisfy $P_p=P_b/2$. For envelope support within $[-B/2,B/2]$,
-$B/2 \lt f_c$ suffices. For direct sampling in the first Nyquist zone,
-also require $f_c+B/2 \lt f_s/2$.
+For [separated bands](#dsp-freq-002), the long-term power $P_p$ of $x_p$ and
+$P_b$ of $x_b$ satisfy $P_p=P_b/2$. For direct sampling of a symmetric band
+below the Nyquist frequency, also require $f_c+B/2 \lt f_s/2$ with $B$
+measured by spectral support.
 
-![Two mirrored real passbands each have width B. The complex envelope occupies one band of width B centered on zero.](diagrams/passband-baseband.drawio.svg)
+![Two mirrored real passbands each have width B. The amplitude-preserving envelope occupies one band of width B centered on zero.](diagrams/passband-baseband.drawio.svg)
 
 <a name="dsp-bb-005"></a>
 
 ### Delay at a fixed carrier reference
 
-If $y_p(t)=x_p(t-\tau)$, using the same carrier phase reference at both
-ends gives a delayed envelope and a constant rotation.
+If $y_p(t)=x_p(t-\tau)$, using the same [carrier reference](#dsp-bb-001) at both
+ends delays $x_b$ and adds a constant rotation.
 
 $$
 y_b(t)=x_b(t-\tau)e^{-j2\pi f_c\tau}.
@@ -270,9 +300,10 @@ $$
 
 ### Equivalent baseband filter
 
-For a real linear time-invariant system with response $H_p$, assume
-separated signal bands and a common carrier reference at input and output.
-At offset $f$ in the envelope band,
+For a real linear time-invariant system with frequency response $H_p$,
+assume [separated bands](#dsp-freq-002) and a common
+[carrier reference](#dsp-bb-001) at input and output. At frequency offset $f$
+from the carrier, within the band of $X_b$,
 
 $$
 H_{\mathrm{eq}}(f)=H_p(f_c+f),\qquad Y_b(f)=H_{\mathrm{eq}}(f)X_b(f).
@@ -287,9 +318,9 @@ of the system’s bandpass impulse response, then $H_{\mathrm{eq}}=H_b/2$ in tha
 
 ### Signal energy
 
-Use $E=\int_{-\infty}^{\infty}\lvert x(t)\rvert^2\thinspace dt$ for a waveform and
-$E_d=\sum_n\lvert x[n]\rvert^2$ for a sequence. For uniform samples,
-use $T_s E_d$ to approximate the waveform energy.
+For **signal energy**, use $E=\int_{-\infty}^{\infty}\lvert x(t)\rvert^2\thinspace dt$
+for a continuous-time signal and $E_d=\sum_n\lvert x[n]\rvert^2$ for a sampled
+signal. For uniform samples, use $T_s E_d$ to approximate $E$.
 
 For the $N$ samples transformed by the [DFT](#dsp-xfrm-003), Parseval’s relation gives
 
@@ -302,54 +333,65 @@ $$
 
 ### Mean-square power
 
-Average $\lvert x\rvert^2$ over the stated interval or ensemble. For
-$x=I+jQ$, average $I^2+Q^2$. To convert mean-square voltage to watts
-across a resistance $R$, divide by $R$ and state the load.
+Signal **power** $P$ is the average of $\lvert x\rvert^2$ over the stated
+interval or ensemble. For $x=I+jQ$, average $I^2+Q^2$. To convert mean-square
+voltage to watts across a load resistance $R_L$, divide by $R_L$ and state the load.
 
 <a name="dsp-pwr-003"></a>
 
 ### Power spectral density
 
-Use two-sided power spectral density (PSD) per Hz unless labeled otherwise.
-Integrate over the stated band to obtain power. For sampled data, over
-one Nyquist interval, $S_f(f)=S_\nu(f/f_s)/f_s$.
+Integrate **power spectral density** (PSD) over the stated band to obtain power.
+Use **two-sided PSD** per Hz, covering negative and positive frequencies,
+unless labeled otherwise. For a real signal, **one-sided PSD** combines the
+mirrored contributions at nonnegative frequencies, counting DC and any Nyquist
+bin once.
+
+For sampled signals, the PSD $S_f$ per Hz and $S_\nu$ per cycle/sample satisfy
+$S_f(f)=S_\nu(f/f_s)/f_s$ over one [Nyquist interval](#dsp-freq-001).
 
 <a name="dsp-pwr-004"></a>
 
 ### Decibel reference
 
-Report $10\log_{10}(P/P_{\mathrm{ref}})$ dB and name the reference.
-For **dB re 1**, the reference is unit mean square in the chosen units.
+Report a **decibel level** as $10\log_{10}(P/P_{\mathrm{ref}})$ dB and state the
+**reference power** $P_{\mathrm{ref}}$ in the units of $P$. Take any average
+before the logarithm. For **dB re 1**, the reference power is unit mean square
+in the chosen units.
 
 <a name="dsp-pwr-005"></a>
 
 ### Full-scale level
 
-For both real and complex signals, use $P_{\mathrm{ref}}=A_{\mathrm{FS}}^2$
-for dBFS, where $A_{\mathrm{FS}}$ is the declared full-scale amplitude of one axis.
+For both real and complex signals, **dBFS** uses the reference power
+$P_{\mathrm{ref}}=A_{\mathrm{FS}}^2$. Declare the **full-scale amplitude**
+$A_{\mathrm{FS}}$ for a real signal or for either I/Q component of a complex
+signal, with the same value for I and Q.
 
 A complex tone of magnitude $A_{\mathrm{FS}}$ reads 0 dBFS. A real sinusoid
-below Nyquist with the same peak amplitude reads $-3.01$ dBFS over whole periods.
+below the Nyquist frequency with the same peak amplitude reads $-3.01$ dBFS
+over whole periods.
 
-A constant complex signal with both I and Q at full scale reads $+3.01$ dBFS.
-Rotating it onto either axis gives that component a magnitude of
+A constant complex signal with $I=Q=A_{\mathrm{FS}}$ reads $+3.01$ dBFS.
+Rotating it onto either axis gives that I/Q component a magnitude of
 $\sqrt{2}\thinspace A_{\mathrm{FS}}$, which [can clip](#dsp-fixed-007).
 
 ## 8. Noise
 
 <a name="dsp-noise-001"></a>
 
-### Bandpass noise and quadrature densities
+### Passband noise and I/Q component PSDs
 
-For zero-mean white noise in symmetric rectangular passbands, use the
-following two-sided densities. The real signal occupies two mirrored
-bands of width $B$ each.
+For zero-mean white noise in symmetric rectangular passbands, the
+**passband noise density** $N_0$ is the in-band [one-sided PSD](#dsp-pwr-003)
+of the real passband noise, which occupies two mirrored bands of width $B$ each.
+The table gives two-sided PSDs.
 
 | Representation | PSD per Hz in band | Total width | Noise power |
 |---|---|---|---|
 | Real passband | $N_0/2$ | $2B$ | $N_0B$ |
-| Amplitude-preserving envelope | $2N_0$ | $B$ | $2N_0B$ |
-| Each quadrature | $N_0$ | $B$ | $N_0B$ |
+| [Amplitude-preserving envelope](#dsp-bb-001) | $2N_0$ | $B$ | $2N_0B$ |
+| Each I/Q component | $N_0$ | $B$ | $N_0B$ |
 
 <a name="dsp-noise-002"></a>
 
@@ -357,26 +399,30 @@ bands of width $B$ each.
 
 For zero-mean proper complex noise $w$, use
 $\sigma^2=\mathbb{E}\lbrace\lvert w\rvert^2\rbrace$ and $\sigma^2/2$
-per quadrature. A flat total two-sided density $S$ over one Nyquist
-interval gives $\sigma^2=S f_s$.
+per I/Q component. A flat two-sided PSD $S$ of $w$ over one
+[Nyquist interval](#dsp-freq-001) gives $\sigma^2=S f_s$.
 
 <a name="dsp-noise-003"></a>
 
 ### Symbol and bit energy
 
-In $E_s/N_0$ and $E_b/N_0$, use average real passband energy per symbol
-and per bit, respectively. For $k$ bits per symbol, $E_b=E_s/k$.
-State which bits count. With separated bands, the amplitude-preserving
-envelope carries $2E_s$ per symbol on average.
+The **symbol energy** $E_s$ and **bit energy** $E_b$ are the average energies
+of the real passband signal per symbol and per bit. In $E_s/N_0$ and $E_b/N_0$,
+use the [passband noise density](#dsp-noise-001) $N_0$. For $K$ bits per
+symbol, $E_b=E_s/K$. State which bits count. With
+[separated bands](#dsp-freq-002), the
+[amplitude-preserving envelope](#dsp-bb-001) carries $2E_s$ per symbol on average.
 
 <a name="dsp-noise-004"></a>
 
 ### Signal-to-noise ratio
 
 Use signal power divided by total noise power in the stated bandwidth.
-With $M$ samples per symbol and complex noise density $2N_0$ across
-the full Nyquist interval, the linear baseband sample SNR is $(E_s/N_0)/M$.
-Distinguish theoretical values from estimates.
+Sample the amplitude-preserving envelope at $M$ samples per symbol, with
+two-sided [noise PSD](#dsp-noise-001) $2N_0$ across one Nyquist interval.
+With [separated bands](#dsp-freq-002), its [energy per symbol](#dsp-noise-003)
+is $2E_s$. The factors of two cancel, so the linear sample SNR is
+$(E_s/N_0)/M$. Distinguish theoretical values from estimates.
 
 ## 9. Fixed point
 
@@ -384,25 +430,25 @@ Distinguish theoretical values from estimates.
 
 ### Integer encoding and scale
 
-For uniform zero-offset scaling, $x=q s$ with stored integer $q$ and
-step $s \gt 0$. State the encoding, word length $W$, and step.
+For uniform zero-offset scaling, $x=q s$ with **stored integer** $q$ and
+positive **quantization step** $s$. State the encoding, word length $W$, and $s$.
 Binary scaling with $F$ fractional bits uses $s=2^{-F}$.
 
 <a name="dsp-fixed-002"></a>
 
-### Full scale and code limits
+### Full-scale amplitude and representable limits
 
-Declare full scale separately from the representable limits. For signed
-two’s complement, the examples use $A_{\mathrm{FS}}=2^{W-1}s$.
-With that choice, values range from $-A_{\mathrm{FS}}$ through $A_{\mathrm{FS}}-s$.
+Declare the [full-scale amplitude](#dsp-pwr-005) separately from the
+representable limits. For signed two’s complement, the examples use
+$A_{\mathrm{FS}}=2^{W-1}s$. With that choice, values range from $-A_{\mathrm{FS}}$ through $A_{\mathrm{FS}}-s$.
 
 <a name="dsp-fixed-003"></a>
 
 ### Exact unity
 
-**Preferred practice.** When practical, choose a scale that represents
-$+1$ exactly. With 16 signed bits and 14 fractional bits, unity is code
-16,384. It gives 0 dB re 1 and $-6.02$ dBFS for $A_{\mathrm{FS}}=2$.
+*Preferred practice.* When practical, choose a quantization step that represents
+$+1$ exactly. With 16 signed bits and 14 fractional bits, unity has stored
+integer 16,384. It gives 0 dB re 1 and $-6.02$ dBFS for $A_{\mathrm{FS}}=2$.
 
 <a name="dsp-fixed-004"></a>
 
@@ -416,27 +462,30 @@ Truncation toward zero differs for negative nonintegers.
 
 ### Quantization error
 
-Define error as output minus input. Under a uniform error model without
-overload, nearest rounding gives zero mean and variance $s^2/12$ per
-component. Floor gives mean $-s/2$. Uniformity alone does not imply whiteness.
+Define **quantization error** as output minus input. Under a uniform error
+model without overload, nearest rounding gives zero mean and variance $s^2/12$
+for each scalar quantizer. Floor gives mean $-s/2$. Apply the model to I and Q
+individually when each is quantized. Uniformity alone does not imply whiteness.
 
 <a name="dsp-fixed-006"></a>
 
 ### Phase words
 
-A common $W$-bit phase word spans one cycle with step $2^{-W}$.
-Unsigned codes give $[0,1)$ and two’s-complement codes give $[-1/2,1/2)$.
-At this scale, modular overflow implements phase wrapping.
+A common $W$-bit **phase word** spans one cycle with quantization step $2^{-W}$
+cycles. The same bits give a phase in $[0,1)$ when read as unsigned and in
+$[-1/2,1/2)$ when read as two’s complement. Modular overflow then implements
+[phase wrapping](#dsp-phase-001).
 
 <a name="dsp-fixed-007"></a>
 
 ### Rotation without clipping
 
-For arbitrary rotation, the peak magnitude must fit both signs of both
-axes. Allow for arithmetic error. Average dBFS alone cannot establish
-this margin.
+For arbitrary rotation, the peak magnitude must fit the
+[representable limits](#dsp-fixed-002) in both directions on both axes. Allow
+for arithmetic error. A decibel level in dBFS reports average power, which
+alone cannot establish this margin.
 
-![A complex sample can fit both component limits yet clip after rotation. Only the inscribed disk fits at every angle.](diagrams/iq-rotation.drawio.svg)
+![A complex sample can fit both I/Q component limits yet clip after rotation. Only the inscribed disk fits at every angle.](diagrams/iq-rotation.drawio.svg)
 
 ## Conversions
 
@@ -446,28 +495,73 @@ this margin.
 | Frequency | $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
 | Normalized frequency | $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
 | Bandwidth | Symmetric band with half-width $b$ | $B=2b$ |
-| Cross-correlation | $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
-| Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier convention |
-| PSD of a real signal | One-sided density | Halve the interior density and mirror it. Keep DC and any Nyquist bin once. |
-| Phase noise | One-sided $S_{\theta,1}=2\mathcal{L}$ in rad²/Hz. Use linear $\mathcal{L}$. | Two-sided $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
-| Full-scale level | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same peak reference. |
+| Ensemble correlation | $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
+| Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier reference |
+| PSD of a real signal | One-sided PSD | Halve the interior PSD and mirror it. Keep DC and any Nyquist bin once. |
+| Phase noise | One-sided PSD $S_{\theta,1}=2\mathcal{L}$ in rad²/Hz. Use linear $\mathcal{L}$. | Two-sided PSD $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
+| Full-scale level | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same full-scale amplitude. |
 
 ## References
 
-Where a reference uses angular units, convert with the table above.
+Where a source uses angular units, convert with the table above.
 
 - **Units, sampling and Fourier analysis.** Oppenheim, Willsky and Nawab, [*Signals and Systems*](https://www.pearson.com/en-us/subject-catalog/p/signals-and-systems/P200000003155), 2nd ed., chapters 3–5 and 7.
-- **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Problem 8.60 gives Parseval’s relation for the DFT. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above.
+- **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Problem 8.60 gives Parseval’s relation for the DFT. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above. Equation (4.14b) in the 3rd edition uses “Nyquist frequency” for the highest frequency in the signal. DSPlingo uses it for $f_s/2$.
 - **Equivalent noise bandwidth.** Harris, [“On the use of windows for harmonic analysis with the discrete Fourier transform”](https://doi.org/10.1109/PROC.1978.10837), *Proc. IEEE*, 66(1), 1978.
 - **Phase and delay.** Oppenheim and Verghese, *Signals, Systems and Inference*, Pearson, 2016, chapter 2.
 - **Convolution and correlation.** Proakis and Manolakis, [*Digital Signal Processing*](https://www.pearson.com/en-gb/subject-catalog/p/digital-signal-processing-pearson-new-international-edition/P200000005255?view=educator), 4th ed., sections 2.3, 2.6, and 5.3.
 - **Analytic signals.** Marple, [“Computing the discrete-time ‘analytic’ signal via FFT”](https://doi.org/10.1109/78.782222), *IEEE Trans. Signal Processing*, 47(9), 1999.
-- **Down-conversion.** Lyons, [*Understanding Digital Signal Processing*](https://www.informit.com/store/understanding-digital-signal-processing-9780131089891), 2nd ed., Prentice Hall, 2004, section 8.7. Lyons mixes a real input with no gain. DSPlingo doubles the filtered result.
+- **Downconversion.** Lyons, [*Understanding Digital Signal Processing*](https://www.informit.com/store/understanding-digital-signal-processing-9780131089891), 2nd ed., Prentice Hall, 2004, section 8.7. Lyons mixes a real input with no gain. DSPlingo doubles the filtered result.
 - **Energy, power, random signals, baseband filtering and noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2. Section 2.1–4 uses the impulse response envelope and includes $1/2$ in the output equation.
 - **Phase noise.** Rubiola and Vernotte, [“The Companion of Enrico’s Chart for Phase Noise and Two-Sample Variances”](https://doi.org/10.1109/TMTT.2023.3238267), *IEEE Trans. Microwave Theory and Techniques*, 71(7), 2023, equation (4). Their $\varphi$ denotes phase in radians ($\theta$ here).
 - **Quantization.** Widrow, Kollár and Liu, [“Statistical theory of quantization”](https://doi.org/10.1109/19.492748), *IEEE Trans. Instrumentation and Measurement*, 45(2), 1996.
 
-The dBFS reference is a DSPlingo convention.
+The dBFS reference power is a DSPlingo convention.
+
+## Defined Terms
+
+| Term | Defined in |
+|---|---|
+| amplitude-preserving envelope $x_b$ | [DSP-BB-001](#dsp-bb-001) |
+| analytic signal $x_a$ | [DSP-BB-002](#dsp-bb-002) |
+| bandwidth $B$ | [DSP-FREQ-002](#dsp-freq-002) |
+| bit energy $E_b$ | [DSP-NOISE-003](#dsp-noise-003) |
+| carrier reference $e^{j2\pi f_ct}$ | [DSP-BB-001](#dsp-bb-001) |
+| correlation sum $r_{yx}[\ell]$ | [DSP-CORR-001](#dsp-corr-001) |
+| dB re 1 | [DSP-PWR-004](#dsp-pwr-004) |
+| dBFS | [DSP-PWR-005](#dsp-pwr-005) |
+| decibel level | [DSP-PWR-004](#dsp-pwr-004) |
+| delay $\tau$ | [DSP-DELAY-001](#dsp-delay-001) |
+| delay in samples $d$ | [DSP-UNIT-002](#dsp-unit-002) |
+| ensemble correlation $R_{yx}[\ell]$ | [DSP-CORR-003](#dsp-corr-003) |
+| frequency $f$ | [DSP-UNIT-001](#dsp-unit-001) |
+| frequency response $H$ | [DSP-XFRM-001](#dsp-xfrm-001) |
+| full-scale amplitude $A_{\mathrm{FS}}$ | [DSP-PWR-005](#dsp-pwr-005) |
+| I/Q component | [DSP-UNIT-004](#dsp-unit-004) |
+| lag $\ell$ | [DSP-CORR-001](#dsp-corr-001) |
+| normalized frequency $\nu$ | [DSP-UNIT-003](#dsp-unit-003) |
+| Nyquist frequency | [DSP-FREQ-001](#dsp-freq-001) |
+| Nyquist interval | [DSP-FREQ-001](#dsp-freq-001) |
+| observed signal $y$ | [DSP-UNIT-005](#dsp-unit-005) |
+| one-sided PSD | [DSP-PWR-003](#dsp-pwr-003) |
+| passband noise density $N_0$ | [DSP-NOISE-001](#dsp-noise-001) |
+| phase $\phi$ | [DSP-UNIT-001](#dsp-unit-001) |
+| phase word | [DSP-FIXED-006](#dsp-fixed-006) |
+| power $P$ | [DSP-PWR-002](#dsp-pwr-002) |
+| power spectral density | [DSP-PWR-003](#dsp-pwr-003) |
+| quantization error | [DSP-FIXED-005](#dsp-fixed-005) |
+| quantization step $s$ | [DSP-FIXED-001](#dsp-fixed-001) |
+| real passband signal $x_p$ | [DSP-UNIT-005](#dsp-unit-005) |
+| reference power $P_{\mathrm{ref}}$ | [DSP-PWR-004](#dsp-pwr-004) |
+| reference signal $x$ | [DSP-UNIT-005](#dsp-unit-005) |
+| sample period $T_s$ | [DSP-UNIT-002](#dsp-unit-002) |
+| sample rate $f_s$ | [DSP-UNIT-002](#dsp-unit-002) |
+| separated bands | [DSP-FREQ-002](#dsp-freq-002) |
+| signal energy | [DSP-PWR-001](#dsp-pwr-001) |
+| stored integer $q$ | [DSP-FIXED-001](#dsp-fixed-001) |
+| symbol energy $E_s$ | [DSP-NOISE-003](#dsp-noise-003) |
+| two-sided PSD | [DSP-PWR-003](#dsp-pwr-003) |
+| unit phasor $e^{j2\pi\phi}$ | [DSP-UNIT-004](#dsp-unit-004) |
 
 ## Convention Index
 
@@ -503,12 +597,12 @@ The dBFS reference is a DSPlingo convention.
 | [DSP-PWR-003](#dsp-pwr-003) | Power spectral density |
 | [DSP-PWR-004](#dsp-pwr-004) | Decibel reference |
 | [DSP-PWR-005](#dsp-pwr-005) | Full-scale level |
-| [DSP-NOISE-001](#dsp-noise-001) | Bandpass noise and quadrature densities |
+| [DSP-NOISE-001](#dsp-noise-001) | Passband noise and I/Q component PSDs |
 | [DSP-NOISE-002](#dsp-noise-002) | Complex noise variance |
 | [DSP-NOISE-003](#dsp-noise-003) | Symbol and bit energy |
 | [DSP-NOISE-004](#dsp-noise-004) | Signal-to-noise ratio |
 | [DSP-FIXED-001](#dsp-fixed-001) | Integer encoding and scale |
-| [DSP-FIXED-002](#dsp-fixed-002) | Full scale and code limits |
+| [DSP-FIXED-002](#dsp-fixed-002) | Full-scale amplitude and representable limits |
 | [DSP-FIXED-003](#dsp-fixed-003) | Exact unity |
 | [DSP-FIXED-004](#dsp-fixed-004) | Rounding and overflow |
 | [DSP-FIXED-005](#dsp-fixed-005) | Quantization error |

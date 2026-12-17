@@ -13,11 +13,25 @@ the reference and drawings alongside the helpers needed by the examples.
   Cite scholarly sources such as textbooks and peer-reviewed papers, not
   course materials or vendor notes. Verify each source and identify
   differences in units or normalization.
+- Give each defined term and each symbol one meaning throughout DSPlingo. Use
+  that term whenever that meaning is intended. Introduce a distinct term
+  whenever a distinction affects interpretation. Explicitly scoped local
+  indices may repeat.
+- Put a term in bold once, where its convention defines it, with any symbol
+  directly after it. Add it to the alphabetical Defined Terms index by hand.
+  Use italics for other emphasis. Apply the same vocabulary to the README,
+  examples, tests, and drawings.
+- Link to another convention when its conditions, sign, normalization, or
+  reference level are necessary to interpret the current one.
+- Make prose and equations agree independently. A reader following the stated
+  operations must obtain the result of the equation, including its sign,
+  scaling, and normalization.
 - Put a permanent lowercase anchor above each descriptive `###` heading.
   Keep IDs out of headings. Update the Convention Index by hand in reading
   order, matching each heading exactly. Never reuse an ID.
 - Record changes to conventions by ID in [CHANGELOG.md](CHANGELOG.md).
-  Aim for 2,000 words in the reference, including the index. The limit is 3,000.
+  Aim for 2,000 words in the reference, excluding the Defined Terms and
+  Convention Index sections. The limit is 3,000.
 - Use Markdown, Marp for slides, and one editable `.drawio.svg` per drawing.
   Check the light and dark appearances. Keep `/plan/` local and untracked.
 

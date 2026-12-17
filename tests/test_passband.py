@@ -1,4 +1,4 @@
-"""Compare passband and envelope results with known spectral and power levels."""
+"""Compare passband and amplitude-preserving envelope results with known spectral and power levels."""
 
 import numpy as np
 import pytest
@@ -45,13 +45,13 @@ def test_equivalent_baseband_filter():
 
 
 def test_graphion_downconversion():
-    """DSP-BB-001, DSP-BB-003. Both quadratures survive the mixer with half gain."""
+    """DSP-BB-001, DSP-BB-003. Both I/Q components survive the mixer with half gain."""
     filtered, recovered = downconvert(0.6 + 0.8j)
     np.testing.assert_allclose(filtered, np.full(8, 0.3 + 0.4j))
     np.testing.assert_allclose(recovered, np.full(8, 0.6 + 0.8j))
 
 
-def test_bandpass_noise():
+def test_passband_noise():
     """DSP-FREQ-002, DSP-NOISE-001. Integrate exact band powers using 1 Hz bins."""
     rate, fc, width, n0 = 256, 64, 33, 0.25
     offsets = np.arange(width) - width // 2
@@ -94,6 +94,6 @@ def test_symbol_energy_and_sample_snr(samples_per_symbol):
 
 
 def test_analytic_signal_endpoints():
-    """DSP-BB-002. DC and Nyquist pass through without a quadrature component."""
+    """DSP-BB-002. The Hilbert transform vanishes at DC and the Nyquist frequency."""
     x = 3 + 2.0 * np.array([1, -1] * 4)
     np.testing.assert_allclose(signal.hilbert(x), x, atol=1e-14)

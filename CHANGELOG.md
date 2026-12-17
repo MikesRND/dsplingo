@@ -42,3 +42,20 @@
   [DSP-BB-001](dsplingo.md#dsp-bb-001) through [DSP-BB-004](dsplingo.md#dsp-bb-004),
   [DSP-PWR-001](dsplingo.md#dsp-pwr-001), [DSP-FIXED-001](dsplingo.md#dsp-fixed-001),
   and the [conversion table](dsplingo.md#conversions).
+- Gave each defined term one meaning and added a [Defined Terms](dsplingo.md#defined-terms) index
+  of 40 terms. Wording changed in every section, and no convention changed meaning.
+- Changed symbols that had two meanings. The correlation sum is now $r_{yx}$ in [DSP-CORR-001](dsplingo.md#dsp-corr-001),
+  and $R_{yx}$ remains the ensemble correlation in [DSP-CORR-003](dsplingo.md#dsp-corr-003). The wrapped phase is $\phi$,
+  formerly $q$, in [DSP-PHASE-001](dsplingo.md#dsp-phase-001). The load resistance is $R_L$, formerly $R$, in [DSP-PWR-002](dsplingo.md#dsp-pwr-002).
+  Bits per symbol is $K$, formerly $k$, in [DSP-NOISE-003](dsplingo.md#dsp-noise-003).
+- Moved the condition for separated bands from [DSP-BB-004](dsplingo.md#dsp-bb-004) to [DSP-FREQ-002](dsplingo.md#dsp-freq-002).
+- Defined terms that were used without a definition, including the Nyquist frequency and interval
+  in [DSP-FREQ-001](dsplingo.md#dsp-freq-001), frequency response in [DSP-XFRM-001](dsplingo.md#dsp-xfrm-001), carrier reference in [DSP-BB-001](dsplingo.md#dsp-bb-001),
+  and passband noise density $N_0$ in [DSP-NOISE-001](dsplingo.md#dsp-noise-001).
+- Stated the doubling in the text of [DSP-BB-003](dsplingo.md#dsp-bb-003), the integer delay in [DSP-CORR-001](dsplingo.md#dsp-corr-001),
+  averaging before the logarithm in [DSP-PWR-004](dsplingo.md#dsp-pwr-004), and the separated bands and cancelling
+  factors of two in [DSP-NOISE-004](dsplingo.md#dsp-noise-004).
+- Noted in [References](dsplingo.md#references) that Oppenheim and Schafer use “Nyquist frequency”
+  for the highest frequency in the signal.
+- Retitled [DSP-NOISE-001](dsplingo.md#dsp-noise-001) and [DSP-FIXED-002](dsplingo.md#dsp-fixed-002). Their links are unchanged.
+- Excluded the two indexes from the reference word limit.

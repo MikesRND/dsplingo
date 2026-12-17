@@ -8,19 +8,19 @@ from dsplingo import peak, wrap
 from examples.delay_correlation import FRAME, delayed, measure
 
 
-@pytest.mark.parametrize("q", [-1.5, -0.5, 0.5, 1.5])
-def test_wrapped_half_cycle(q: float) -> None:
+@pytest.mark.parametrize("phase", [-1.5, -0.5, 0.5, 1.5])
+def test_wrapped_half_cycle(phase: float) -> None:
     """DSP-PHASE-001. Both half-cycle ties have the same representation."""
-    assert wrap(q, -0.5) == -0.5
-    assert wrap(q, 0) == 0.5
-    assert wrap(q - 1e-6, -0.5) == pytest.approx(0.5 - 1e-6)
-    assert wrap(q + 1e-6, -0.5) == pytest.approx(-0.5 + 1e-6)
+    assert wrap(phase, -0.5) == -0.5
+    assert wrap(phase, 0) == 0.5
+    assert wrap(phase - 1e-6, -0.5) == pytest.approx(0.5 - 1e-6)
+    assert wrap(phase + 1e-6, -0.5) == pytest.approx(-0.5 + 1e-6)
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
 def test_wrap_rounding_at_boundaries(dtype):
     """DSP-PHASE-001. Keep interior samples exact and exclude the upper endpoint."""
-    # A full turn can produce a tiny negative phase after taking the angle.
+    # A full cycle can produce a tiny negative phase after taking the angle.
     residual = dtype(-4e-17)
     assert wrap(residual, 0) == 0
     assert wrap(residual, -0.5) == residual
@@ -54,7 +54,7 @@ def test_linear_convolution_and_cross_spectrum() -> None:
     assert peak(y, x) == (2, 7j)
     assert peak(x, y) == (-2, -7j)
 
-    # A full linear correlation starts at lag 1 - len(x). The DFT starts at zero.
+    # A full correlation sum starts at lag 1 - len(x). The DFT starts at zero.
     product = np.fft.fft(y, length) * np.fft.fft(x, length).conj()
     np.testing.assert_allclose(np.roll(np.fft.ifft(product), x.size - 1), correlation, atol=1e-13)
 

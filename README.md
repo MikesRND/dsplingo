@@ -48,10 +48,17 @@ version. The link survives title changes, and the release preserves the
 meaning you cited. Until the first tag, use “unreleased pilot”.
 
 > This specification follows [Correlation lag](dsplingo.md#dsp-corr-001)
-> (DSP-CORR-001, DSPlingo unreleased pilot). A positive lag means the
-> observed pulse arrives later than the reference.
+> (DSP-CORR-001, DSPlingo unreleased pilot). For a copy of an isolated
+> pulse delayed by a positive integer number of samples, the correlation
+> magnitude peaks at that positive lag.
 
-A document can adopt individual entries or the entire reference. If a local
+[Defined Terms](dsplingo.md#defined-terms) lists the vocabulary. Each term has
+one meaning, given where it appears in bold. To adopt it, name the version.
+
+> Terms listed in DSPlingo Defined Terms (unreleased pilot) have those
+> meanings here.
+
+A document can adopt individual conventions or the entire reference. If a local
 choice affects interpretation, state it once and give the conversion where
 the two conventions meet.
 
@@ -68,10 +75,10 @@ uv run examples/fixed_point.py
 
 - [Delay and correlation](examples/delay_correlation.py) shows how a two-sample
   delay gives a negative phase shift and a positive correlation lag.
-- [Downconversion](examples/downconversion.py) recovers both quadratures of a
+- [Downconversion](examples/downconversion.py) recovers both I/Q components of a
   real tone and shows where the factor of two enters.
-- [Fixed point](examples/fixed_point.py) compares 0 dB re 1 with one-axis
-  full scale, then illustrates rounding and signed and unsigned phase words.
+- [Fixed point](examples/fixed_point.py) compares dB re 1 with dBFS,
+  then illustrates rounding and signed and unsigned phase words.
 
 With [just](https://just.systems/) installed, run `just check` to check
 formatting, lint, types, numerical results, and the reference.
@@ -89,6 +96,8 @@ Include a convention when a competent reader could otherwise misinterpret
 a symbol, operation, sign, unit, scale, or reference level.
 
 - **Accuracy first.** Preserve the conditions needed to apply a formula.
+- **One term, one meaning.** Use a defined term wherever its meaning is intended
+  and a distinct term wherever a distinction affects interpretation.
 - **Keep it brief.** Define each convention once. Link to sources for theory.
 - **Preserve design freedom.** Label preferences and allow alternatives.
 - **Keep tools separate.** Put library behavior in examples and tests.

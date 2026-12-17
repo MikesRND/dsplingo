@@ -1,4 +1,4 @@
-"""Check level references, integer limits, quantization and phase encoding."""
+"""Check reference powers, representable limits, quantization and phase encoding."""
 
 import numpy as np
 import pytest
@@ -8,8 +8,8 @@ from dsplingo import wrap
 from examples.fixed_point import STEP, phase_words, quantize, unity
 
 
-def test_one_axis_reference():
-    """DSP-PWR-004, DSP-PWR-005. Compare mean squares with unit full scale."""
+def test_full_scale_reference():
+    """DSP-PWR-004, DSP-PWR-005. Compare power with unit full-scale amplitude."""
     tone = 1j ** np.arange(8)
     assert 10 * np.log10(np.mean(np.abs(tone) ** 2)) == pytest.approx(0)
     assert 10 * np.log10(np.mean(tone.real**2)) == pytest.approx(-3.0103)
@@ -56,7 +56,7 @@ def test_phase_word():
 
 
 def test_rotation_margin():
-    """DSP-FIXED-007. A sample inside the component limits can rotate beyond them."""
+    """DSP-FIXED-007. A sample inside both I/Q component limits can rotate beyond them."""
     x = 0.9 + 0.9j
     rotated = x * np.exp(-2j * np.pi * 0.125)
     assert max(abs(x.real), abs(x.imag)) < 1

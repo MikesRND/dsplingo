@@ -85,7 +85,7 @@ def test_density_and_noise_bandwidth():
     np.testing.assert_allclose(one_sided[[0, -1]], per_hz[[0, x.size // 2]])
     assert per_hz.sum() * rate / x.size == pytest.approx(np.mean(x**2))
 
-    # The two-sided equivalent noise bandwidth of a unity-gain boxcar is fs / length.
+    # Over one Nyquist interval, a unity-gain boxcar has equivalent noise bandwidth fs / length.
     response = np.fft.fft(np.ones(8) / 8, 128)
     assert np.mean(np.abs(response) ** 2) * rate == pytest.approx(1_000)
 
