@@ -21,7 +21,8 @@ WORD_LIMIT = 3000
 MATH = re.compile(r"\$\$(.+?)\$\$|\$([^$\n]+)\$", re.DOTALL)
 # Use \thinspace, \lt and \gt to preserve spacing and comparisons on GitHub.
 # GitHub can collapse equations containing \tag into a narrow column.
-UNSAFE = re.compile(r"\^\*|\\[{},]|\\(?:operatorname|tag)\b|[<>]")
+# Chrome draws \mathbb and script letters from GitHub as plain italics, so E would mean two things.
+UNSAFE = re.compile(r"\^\*|\\[{},]|\\(?:operatorname|tag|math(?:bb|cal|frak|scr))\b|[<>]")
 
 
 def markdown(text: str) -> str:

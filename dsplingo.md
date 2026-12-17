@@ -230,7 +230,7 @@ $R_{yx}[\ell]$ is the expectation below. Label finite-record estimates and
 specify their normalization and any mean removal.
 
 $$
-R_{yx}[\ell]=\mathbb{E}\lbrace y[n+\ell]x^\ast[n]\rbrace.
+R_{yx}[\ell]=\mathrm{E}\lbrace y[n+\ell]x^\ast[n]\rbrace.
 $$
 
 ## 6. Passband and complex baseband
@@ -254,7 +254,7 @@ $$
 ### Analytic signal
 
 Form the **analytic signal** $x_a$ as
-$x_a=x_p+j\mathcal{H}\lbrace x_p\rbrace$, where the Hilbert transform has
+$x_a=x_p+j\thinspace\mathrm{Hilbert}\lbrace x_p\rbrace$, where the Hilbert transform has
 frequency response $-j\thinspace\mathrm{sgn}(f)$. This doubles
 positive-frequency amplitudes, removes negative frequencies, and preserves DC.
 For sampled signals, set the Hilbert frequency response to zero at the Nyquist
@@ -397,8 +397,8 @@ The table gives two-sided PSDs.
 
 ### Complex noise variance
 
-For zero-mean proper complex noise $w$, use
-$\sigma^2=\mathbb{E}\lbrace\lvert w\rvert^2\rbrace$ and $\sigma^2/2$
+For zero-mean proper complex noise $w$, use the
+expectation $\sigma^2=\mathrm{E}\lbrace\lvert w\rvert^2\rbrace$ and $\sigma^2/2$
 per I/Q component. A flat two-sided PSD $S$ of $w$ over one
 [Nyquist interval](#dsp-freq-001) gives $\sigma^2=S f_s$.
 
@@ -495,10 +495,10 @@ alone cannot establish this margin.
 | Frequency | $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
 | Normalized frequency | $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
 | Bandwidth | Symmetric band with half-width $b$ | $B=2b$ |
-| Ensemble correlation | $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
+| Ensemble correlation | $\phi_{xy}[m]=\mathrm{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
 | Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier reference |
 | PSD of a real signal | One-sided PSD | Halve the interior PSD and mirror it. Keep DC and any Nyquist bin once. |
-| Phase noise | One-sided PSD $S_{\theta,1}=2\mathcal{L}$ in rad²/Hz. Use linear $\mathcal{L}$. | Two-sided PSD $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
+| Phase noise | One-sided PSD $S_{\theta,1}=2ℒ$ in rad²/Hz. Use linear $ℒ$. | Two-sided PSD $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
 | Full-scale level | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same full-scale amplitude. |
 
 ## References
