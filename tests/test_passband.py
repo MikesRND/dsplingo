@@ -4,10 +4,10 @@ import numpy as np
 import pytest
 from scipy import signal  # pyrefly: ignore[untyped-import]
 
-from examples.downconversion import downconvert
+from examples.downconversion import change_reference_carrier, downconvert
 
 
-def test_carrier_and_delay():
+def test_reference_carrier_and_delay():
     """DSP-UNIT-005, DSP-BB-001, DSP-BB-002, DSP-BB-003, DSP-BB-004, DSP-BB-005, DSP-PWR-002."""
     rate, fc, delay = 64, 12, 3
     t = np.arange(rate) / rate
@@ -25,8 +25,32 @@ def test_carrier_and_delay():
     np.testing.assert_allclose(y_b, np.roll(x_b, delay) * rotation, atol=1e-14)
 
 
-def test_equivalent_baseband_filter():
-    """DSP-BB-001, DSP-BB-006. Check complex gain on both sides of the carrier."""
+def test_higher_reference_carrier():
+    """DSP-BB-007. Raising the reference carrier by 1 Hz gives one clockwise turn per second."""
+    t = np.arange(5) / 4
+    rotated = change_reference_carrier(1, t, delta_f=1, phi_0=0)
+    np.testing.assert_allclose(rotated, [1, -1j, -1, 1j, 1], atol=1e-14)
+
+
+@pytest.mark.parametrize(("delta_f", "phi_0"), [(3, 0.125), (-3, -0.125)])
+def test_delayed_signal_at_another_reference_carrier(delta_f, phi_0):
+    """DSP-BB-005, DSP-BB-007. Compare a delayed envelope with direct mixing at observation time."""
+    rate, fc, delay = 64, 12, 3
+    t = np.arange(rate) / rate
+    tau = delay / rate
+    x_b = np.exp(2j * np.pi * 2 * t) + 0.5j * np.exp(-2j * np.pi * 3 * t)
+    delayed = np.roll(x_b, delay) * np.exp(-2j * np.pi * fc * tau)
+
+    # Generate the two real passband tones independently at their delayed times.
+    y_p = np.cos(2 * np.pi * 14 * (t - tau)) - 0.5 * np.sin(2 * np.pi * 9 * (t - tau))
+    receiver = np.exp(2j * np.pi * ((fc + delta_f) * t + phi_0))
+    expected = signal.hilbert(y_p) * receiver.conj()
+    np.testing.assert_allclose(change_reference_carrier(delayed, t, delta_f, phi_0), expected, atol=3e-14)
+
+
+@pytest.mark.parametrize("phi_0", [0, 0.25])
+def test_equivalent_baseband_filter(phi_0):
+    """DSP-BB-003, DSP-BB-006, DSP-BB-007. A shared phase offset cancels in the filter gain."""
     rate, fc = 64, 12
     t = np.arange(rate) / rate
     carrier = np.exp(2j * np.pi * fc * t)
@@ -38,17 +62,26 @@ def test_equivalent_baseband_filter():
 
     # Take one steady-state period of the real filter output.
     y_p = np.convolve(np.tile(x_p, 2), h_p)[rate : 2 * rate]
-    y_b = signal.hilbert(y_p) * carrier.conj()
-    h_eq = np.fft.fft(h_p)[fc + np.array([-3, 2])]
+    y_b = change_reference_carrier(signal.hilbert(y_p) * carrier.conj(), t, 0, phi_0)
+    # Only the input and output share the offset. The impulse uses zero initial phase.
+    impulse_envelope = signal.hilbert(h_p) * carrier.conj()
+    h_eq = np.fft.fft(impulse_envelope)[[-3, 2]] / 2
     np.testing.assert_allclose(h_eq, [1, 0.5j])
-    np.testing.assert_allclose(y_b, h_eq[0] * lower + h_eq[1] * upper, atol=1e-14)
+    np.testing.assert_allclose(h_eq, np.fft.fft(h_p)[fc + np.array([-3, 2])])
+    receiver = np.exp(2j * np.pi * (fc * t + phi_0))
+    x_b = signal.hilbert(x_p) * receiver.conj()
+    np.testing.assert_allclose(np.fft.fft(y_b)[[-3, 2]], h_eq * np.fft.fft(x_b)[[-3, 2]])
+    expected = (h_eq[0] * lower + h_eq[1] * upper) * np.exp(-2j * np.pi * phi_0)
+    np.testing.assert_allclose(y_b, expected, atol=1e-14)
 
 
 def test_graphion_downconversion():
-    """DSP-BB-001, DSP-BB-003. Both I/Q components survive the mixer with half gain."""
+    """DSP-BB-001, DSP-BB-003, DSP-BB-007. Correct the gain before changing the reference carrier."""
     filtered, recovered = downconvert(0.6 + 0.8j)
     np.testing.assert_allclose(filtered, np.full(8, 0.3 + 0.4j))
     np.testing.assert_allclose(recovered, np.full(8, 0.6 + 0.8j))
+    rotated = change_reference_carrier(recovered, 0, delta_f=0, phi_0=0.25)
+    np.testing.assert_allclose(rotated, np.full(8, 0.8 - 0.6j))
 
 
 def test_passband_noise():

@@ -6,6 +6,7 @@ from scipy import signal  # pyrefly: ignore[untyped-import]
 
 from dsplingo import peak, wrap
 from examples.delay_correlation import FRAME, delayed, measure
+from examples.delay_correlation import phase as complex_phase
 
 
 @pytest.mark.parametrize("phase", [-1.5, -0.5, 0.5, 1.5])
@@ -33,6 +34,27 @@ def test_wrap_rounding_at_boundaries(dtype):
         np.testing.assert_array_equal(wrap(samples, start), expected, strict=True)
 
 
+def test_complex_phase() -> None:
+    """DSP-PHASE-001. Either sign of zero on the negative real axis gives the same wrapped phase."""
+    for z in (complex(-1, 0.0), complex(-1, -0.0)):
+        assert complex_phase(z, -0.5) == -0.5
+        assert complex_phase(z, 0) == 0.5
+    assert complex_phase(-1j, 0) == 0.75
+    assert complex_phase(1 + 1j, 0.25) == pytest.approx(1.125)
+    with pytest.raises(ValueError, match="undefined"):
+        complex_phase(0j, 0)
+
+
+def test_instantaneous_frequency() -> None:
+    """DSP-UNIT-001, DSP-PHASE-001. An 8 to 12 Hz chirp sweeps from -2 to +2 Hz relative to a 10 Hz reference carrier."""
+    t = np.linspace(0, 1, 129)
+    chirp = np.exp(2j * np.pi * (8 * t + 2 * t**2))
+    carrier = np.exp(2j * np.pi * 10 * t)
+    for x, expected in ((chirp, 8 + 4 * t), (chirp * carrier.conj(), -2 + 4 * t)):
+        phase = np.unwrap(np.angle(x)) / (2 * np.pi)
+        np.testing.assert_allclose(np.gradient(phase, t, edge_order=2), expected, atol=1e-12)
+
+
 def test_phase_and_group_delay() -> None:
     """DSP-DELAY-001, DSP-DELAY-002. A delayed impulse has a linear phase response."""
     impulse = np.zeros(64)
@@ -42,6 +64,12 @@ def test_phase_and_group_delay() -> None:
     assert phase[f == 1000].item() == pytest.approx(-0.25)
     np.testing.assert_allclose(-phase[1:] / f[1:], 250e-6)
     np.testing.assert_allclose(-np.diff(phase) / np.diff(f), 250e-6)
+
+    # Anchor at one cycle instead of zero at DC, with exactly the same frequency response.
+    alternate = phase + 1
+    np.testing.assert_allclose(np.exp(2j * np.pi * alternate), np.fft.rfft(impulse), atol=1e-14)
+    assert -alternate[f == 1000].item() / 1000 == pytest.approx(-750e-6)
+    np.testing.assert_allclose(-np.diff(alternate) / np.diff(f), 250e-6)
 
 
 def test_linear_convolution_and_cross_spectrum() -> None:
