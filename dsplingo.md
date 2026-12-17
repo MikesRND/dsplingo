@@ -19,7 +19,7 @@ and **phase** $\phi$ in cycles. One cycle is $2\pi$ radians.
 
 Where the total [unwrapped phase](#dsp-phase-001) $\phi(t)$ is differentiable,
 **instantaneous frequency** $f_{\mathrm{inst}}(t)$ is $d\phi(t)/dt$ in Hz.
-Differentiating unwrapped phase relative to a [carrier reference](#dsp-bb-001)
+Differentiating unwrapped phase relative to a [reference carrier](#dsp-bb-001)
 at $f_c$ gives $f_{\mathrm{inst}}(t)-f_c$.
 
 <a name="dsp-unit-002"></a>
@@ -265,7 +265,7 @@ $$
 
 ### Amplitude-preserving envelope
 
-A **carrier reference** is a unit phasor rotating at a positive
+A **reference carrier** is a unit phasor rotating at a positive
 **carrier frequency** $f_c$. The default $e^{j2\pi f_ct}$ has zero phase
 at $t=0$. Equations in this section use that default unless stated otherwise.
 
@@ -293,7 +293,7 @@ frequency to preserve content there as well.
 ### Downconversion gain
 
 For [separated bands](#dsp-freq-002), multiply the real passband signal by
-the conjugate of the default [carrier reference](#dsp-bb-001),
+the conjugate of the default [reference carrier](#dsp-bb-001),
 low-pass filter with unity gain over the band of $x_b$
 and zero gain over the image, and double the result.
 For the analytic signal, use
@@ -303,8 +303,8 @@ $$
 x_b(t)=2\thinspace\mathrm{LPF}\lbrace x_p(t)e^{-j2\pi f_ct}\rbrace.
 $$
 
-To express $x_b$ in another reference, apply the
-[change of carrier reference](#dsp-bb-007) to the result.
+To express $x_b$ in another reference carrier, apply the
+[change of reference carrier](#dsp-bb-007) to the result.
 
 <a name="dsp-bb-004"></a>
 
@@ -319,9 +319,9 @@ measured by spectral support.
 
 <a name="dsp-bb-005"></a>
 
-### Delay at a fixed carrier reference
+### Delay at a fixed reference carrier
 
-If $y_p(t)=x_p(t-\tau)$, using the same [carrier reference](#dsp-bb-001) at both
+If $y_p(t)=x_p(t-\tau)$, using the same [reference carrier](#dsp-bb-001) at both
 ends delays $x_b$ and adds a constant rotation.
 
 $$
@@ -334,7 +334,7 @@ $$
 
 For a real linear time-invariant system with frequency response $H_p$,
 assume [separated bands](#dsp-freq-002) and a common
-[carrier reference](#dsp-bb-001) at input and output. For baseband frequency
+[reference carrier](#dsp-bb-001) at input and output. For baseband frequency
 $f$ within the band of $X_b$,
 
 $$
@@ -348,29 +348,29 @@ gives $H_{\mathrm{eq}}=H_b/2$ in that band.
 
 <a name="dsp-bb-007"></a>
 
-### Change of carrier reference
+### Change of reference carrier
 
-Express two [carrier references](#dsp-bb-001) at constant frequencies
+Express two [reference carriers](#dsp-bb-001) at constant frequencies
 on a common time axis $t$ with the same origin and rate. Measure both
-offsets as reference 2 minus reference 1. The **carrier frequency offset**
-$\Delta f$ is the frequency difference in Hz. The **carrier phase offset**
-$\phi_0$ is the phase difference in cycles at $t=0$.
+offsets as reference carrier 2 minus reference carrier 1. The
+**carrier frequency offset** $\Delta f$ is the frequency difference in Hz.
+The **carrier phase offset** $\phi_0$ is the phase difference in cycles at $t=0$.
 
-If reference 1 is the default $e^{j2\pi f_ct}$, reference 2 is
+If reference carrier 1 is the default $e^{j2\pi f_ct}$, reference carrier 2 is
 $e^{j2\pi((f_c+\Delta f)t+\phi_0)}$.
 
-To express the same signal relative to reference 2, rotate its
+To express the same signal relative to reference carrier 2, rotate its
 amplitude-preserving envelope by $-(\Delta f t+\phi_0)$ cycles.
 
 $$
 x_{b,2}(t)=x_{b,1}(t)e^{-j2\pi(\Delta f t+\phi_0)}.
 $$
 
-A receiver reference 1 Hz higher makes a constant nonzero envelope rotate
-clockwise once per second.
+A receiver’s reference carrier 1 Hz higher makes a constant nonzero
+envelope rotate clockwise once per second.
 
 For a [delayed copy](#dsp-bb-005), use the original carrier frequency $f_c$
-for the delay rotation and observation time $t$ for the reference change.
+for the delay rotation and observation time $t$ for the change of reference carrier.
 
 $$
 y_{b,2}(t)=x_{b,1}(t-\tau)e^{-j2\pi f_c\tau}e^{-j2\pi(\Delta f t+\phi_0)}.
@@ -560,7 +560,7 @@ alone cannot establish this margin.
 | Normalized frequency | $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
 | Bandwidth | Symmetric band with half-width $b$ | $B=2b$ |
 | Ensemble correlation | $\phi_{xy}[m]=\mathrm{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
-| Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier reference |
+| Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same reference carrier |
 | PSD of a real signal | One-sided PSD | Halve the interior PSD and mirror it. Keep DC and any Nyquist bin once. |
 | Phase noise | One-sided PSD $S_{\theta,1}=2ℒ$ in rad²/Hz. Use linear $ℒ$. | Two-sided PSD $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
 | Full-scale level | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same full-scale amplitude. |
@@ -594,7 +594,6 @@ The dBFS reference power is a DSPlingo convention.
 | carrier frequency $f_c$ | [DSP-BB-001](#dsp-bb-001) |
 | carrier frequency offset $\Delta f$ | [DSP-BB-007](#dsp-bb-007) |
 | carrier phase offset $\phi_0$ | [DSP-BB-007](#dsp-bb-007) |
-| carrier reference | [DSP-BB-001](#dsp-bb-001) |
 | correlation sum $r_{yx}[\ell]$ | [DSP-CORR-001](#dsp-corr-001) |
 | dB re 1 | [DSP-PWR-004](#dsp-pwr-004) |
 | dBFS | [DSP-PWR-005](#dsp-pwr-005) |
@@ -624,6 +623,7 @@ The dBFS reference power is a DSPlingo convention.
 | quantization error | [DSP-FIXED-005](#dsp-fixed-005) |
 | quantization step $s$ | [DSP-FIXED-001](#dsp-fixed-001) |
 | real passband signal $x_p$ | [DSP-UNIT-005](#dsp-unit-005) |
+| reference carrier | [DSP-BB-001](#dsp-bb-001) |
 | reference power $P_{\mathrm{ref}}$ | [DSP-PWR-004](#dsp-pwr-004) |
 | reference signal $x$ | [DSP-UNIT-005](#dsp-unit-005) |
 | sample period $T_s$ | [DSP-UNIT-002](#dsp-unit-002) |
@@ -664,9 +664,9 @@ The dBFS reference power is a DSPlingo convention.
 | [DSP-BB-002](#dsp-bb-002) | Analytic signal |
 | [DSP-BB-003](#dsp-bb-003) | Downconversion gain |
 | [DSP-BB-004](#dsp-bb-004) | Passband and envelope power |
-| [DSP-BB-005](#dsp-bb-005) | Delay at a fixed carrier reference |
+| [DSP-BB-005](#dsp-bb-005) | Delay at a fixed reference carrier |
 | [DSP-BB-006](#dsp-bb-006) | Equivalent baseband filter |
-| [DSP-BB-007](#dsp-bb-007) | Change of carrier reference |
+| [DSP-BB-007](#dsp-bb-007) | Change of reference carrier |
 | [DSP-PWR-001](#dsp-pwr-001) | Signal energy |
 | [DSP-PWR-002](#dsp-pwr-002) | Mean-square power |
 | [DSP-PWR-003](#dsp-pwr-003) | Power spectral density |

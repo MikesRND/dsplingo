@@ -46,7 +46,7 @@ def test_complex_phase() -> None:
 
 
 def test_instantaneous_frequency() -> None:
-    """DSP-UNIT-001, DSP-PHASE-001. An 8 to 12 Hz chirp sweeps from -2 to +2 Hz relative to a 10 Hz carrier."""
+    """DSP-UNIT-001, DSP-PHASE-001. An 8 to 12 Hz chirp sweeps from -2 to +2 Hz relative to a 10 Hz reference carrier."""
     t = np.linspace(0, 1, 129)
     chirp = np.exp(2j * np.pi * (8 * t + 2 * t**2))
     carrier = np.exp(2j * np.pi * 10 * t)

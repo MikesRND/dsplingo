@@ -21,7 +21,7 @@ and implement DSP systems, software, hardware, specifications, and technical doc
 
 The 42 conventions cover notation, sampling, bandwidth, Fourier analysis,
 phase, delay, convolution, correlation, passband and baseband signals,
-carrier references, power, noise, and fixed point.
+reference carriers, power, noise, and fixed point.
 
 ## Features, advantages, and benefits
 
@@ -76,7 +76,7 @@ uv run examples/fixed_point.py
 - [Delay and correlation](examples/delay_correlation.py) shows how a two-sample
   delay gives a negative phase shift and a positive correlation lag.
 - [Downconversion](examples/downconversion.py) shows where the factor of two
-  enters and how a [change of carrier reference](dsplingo.md#dsp-bb-007)
+  enters and how a [change of reference carrier](dsplingo.md#dsp-bb-007)
   rotates the recovered envelope.
 - [Fixed point](examples/fixed_point.py) compares dB re 1 with dBFS,
   then illustrates rounding and signed and unsigned phase words.
