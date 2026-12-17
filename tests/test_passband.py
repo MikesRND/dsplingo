@@ -72,3 +72,9 @@ def test_symbol_energy_and_sample_snr(samples_per_symbol):
     assert np.mean(np.abs(x_b) ** 2) * samples_per_symbol / rate == pytest.approx(2 * es)
     snr = np.mean(np.abs(x_b) ** 2) / noise.var()
     assert snr == pytest.approx(es / n0 / samples_per_symbol)
+
+
+def test_analytic_signal_endpoints():
+    """DSP-BB-002. DC and Nyquist pass through without a quadrature component."""
+    x = 3 + 2.0 * np.array([1, -1] * 4)
+    np.testing.assert_allclose(signal.hilbert(x), x, atol=1e-14)

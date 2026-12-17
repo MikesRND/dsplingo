@@ -1,6 +1,6 @@
 # DSPlingo — DSP Semantics and Conventions
 
-**Unreleased pilot** · [Convention Index](#convention-index) · [Conversions](#conversions) · [Sources](#sources)
+**Unreleased pilot** · [Convention Index](#convention-index) · [Conversions](#conversions) · [References](#references)
 
 Adopt the conventions you need. State local choices where they affect
 interpretation and give the conversion at each interface.
@@ -228,7 +228,8 @@ $$
 
 Use $x_a=x_p+j\mathcal{H}\lbrace x_p\rbrace$ with Hilbert response
 $-j\thinspace\mathrm{sgn}(f)$. This doubles positive-frequency amplitudes,
-removes negative frequencies, and preserves DC.
+removes negative frequencies, and preserves DC. For sampled signals, use a
+zero Hilbert response at Nyquist to preserve that component as well.
 
 <a name="dsp-bb-003"></a>
 
@@ -302,10 +303,15 @@ For **dB re 1**, the reference is unit mean square in the chosen units.
 
 ### Full-scale level
 
-For dBFS, use $P_{\mathrm{ref}}=A_{\mathrm{FS}}^2$, where $A_{\mathrm{FS}}$
-is the declared full-scale amplitude of one axis. A complex tone of that
-magnitude reads 0 dBFS. A real sine of that peak reads $-3.01$ dBFS
-over whole periods.
+For both real and complex signals, use $P_{\mathrm{ref}}=A_{\mathrm{FS}}^2$
+for dBFS, where $A_{\mathrm{FS}}$ is the declared full-scale amplitude of one axis.
+
+A complex tone of magnitude $A_{\mathrm{FS}}$ reads 0 dBFS. A real sinusoid
+below Nyquist with the same peak amplitude reads $-3.01$ dBFS over whole periods.
+
+A constant complex signal with both I and Q at full scale reads $+3.01$ dBFS.
+Rotating it onto either axis gives that component a magnitude of
+$\sqrt{2}\thinspace A_{\mathrm{FS}}$, which [can clip](#dsp-fixed-007).
 
 ## 8. Noise
 
@@ -418,20 +424,26 @@ this margin.
 | Angular frequency $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
 | Digital frequency $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
 | Symmetric band with half-width $b$ | $B=2b$ |
+| Cross-correlation $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ of jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
 | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier convention |
 | One-sided PSD of a real signal | Halve the interior density and mirror it. Keep DC and any Nyquist bin once. |
 | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same peak reference |
 
-## Sources
+## References
 
-- **Units, sampling and Fourier analysis.** Oppenheim, Willsky and Nawab, [*Signals and Systems*](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/pages/readings/), 2nd ed., chapters 3–5 and 7. Convert angular units using the table above.
-- **Discrete spectra and bandwidth.** Oppenheim and Schafer, [*Discrete-Time Signal Processing*](https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/), 3rd ed. For equivalent noise bandwidth, see Harris, [*On the Use of Windows*](https://www.cs.cmu.edu/afs/cs/user/bhiksha/WWW/courses/dsp/spring2013/WWW/schedule/readings/windows_comparison2_harris.pdf#page=4).
-- **Phase and delay.** Oppenheim and Verghese, [*Signals, Systems and Inference*](https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/mit6_011s10_notes.pdf#page=39), MIT course notes, 2010, section 3.2. The notes express phase in radians. DSPlingo uses cycles.
+Where a reference uses angular units, convert with the table above.
+
+- **Units, sampling and Fourier analysis.** Oppenheim, Willsky and Nawab, [*Signals and Systems*](https://www.pearson.com/en-us/subject-catalog/p/signals-and-systems/P200000003155), 2nd ed., chapters 3–5 and 7.
+- **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above.
+- **Equivalent noise bandwidth.** Harris, [“On the use of windows for harmonic analysis with the discrete Fourier transform”](https://doi.org/10.1109/PROC.1978.10837), *Proc. IEEE*, 66(1), 1978.
+- **Phase and delay.** Oppenheim and Verghese, *Signals, Systems and Inference*, Pearson, 2016, chapter 2.
 - **Convolution and correlation.** Proakis and Manolakis, [*Digital Signal Processing*](https://www.pearson.com/en-gb/subject-catalog/p/digital-signal-processing-pearson-new-international-edition/P200000005255?view=educator), 4th ed., sections 2.3, 2.6, and 5.3.
-- **Analytic signals.** Stanford [EE 179, lecture 4](https://web.stanford.edu/class/ee179/lectures/notes04.pdf#page=16) uses the same Hilbert transform sign.
-- **Energy, power and random signals.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2.
-- **Baseband noise.** [Purdue ECE 440, items 47–49](https://engineering.purdue.edu/~jvk/440f22/L/ComplexEnv_Det%2BNoise_v2.pdf#page=20) uses $B$ for the half-width, equal to $B/2$ here.
-- **Fixed point.** Kester, [*MT-001*](https://www.analog.com/media/en/training-seminars/tutorials/MT-001.pdf), pp. 1–3, gives the uniform quantization model and its limits. The dBFS reference here is a DSPlingo convention.
+- **Analytic signals.** Marple, [“Computing the discrete-time ‘analytic’ signal via FFT”](https://doi.org/10.1109/78.782222), *IEEE Trans. Signal Processing*, 47(9), 1999.
+- **Down-conversion.** Lyons, [*Understanding Digital Signal Processing*](https://www.informit.com/store/understanding-digital-signal-processing-9780131089891), 2nd ed., Prentice Hall, 2004, section 8.7. Lyons mixes a real input with no gain. DSPlingo doubles the filtered result.
+- **Energy, power, random signals and baseband noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2.
+- **Quantization.** Widrow, Kollár and Liu, [“Statistical theory of quantization”](https://doi.org/10.1109/19.492748), *IEEE Trans. Instrumentation and Measurement*, 45(2), 1996.
+
+The dBFS reference is a DSPlingo convention.
 
 ## Convention Index
 

@@ -10,7 +10,9 @@ the reference and drawings alongside the helpers needed by the examples.
   symbol, operation, sign, unit, scale, or reference level. State conditions
   precisely. Label preferences and leave implementation choices open.
 - Define each convention once. Keep derivations in the cited literature.
-  Verify the source and identify differences in units or normalization.
+  Cite scholarly sources such as textbooks and peer-reviewed papers, not
+  course materials or vendor notes. Verify each source and identify
+  differences in units or normalization.
 - Put a permanent lowercase anchor above each descriptive `###` heading.
   Keep IDs out of headings. Update the Convention Index by hand in reading
   order, matching each heading exactly. Never reuse an ID.
@@ -18,6 +20,21 @@ the reference and drawings alongside the helpers needed by the examples.
   Aim for 2,000 words in the reference, including the index. The limit is 3,000.
 - Use Markdown, Marp for slides, and one editable `.drawio.svg` per drawing.
   Check the light and dark appearances. Keep `/plan/` local and untracked.
+
+## Local references
+
+Keep local copies in the main checkout under `references/textbooks/` and
+`references/papers/`. From any linked worktree, look there before downloading
+another copy. The first worktree listed by Git is the main checkout.
+
+~~~sh
+main_checkout=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+references="$main_checkout/references"
+~~~
+
+Check the edition and equation number against the original. Keep this
+optional library out of Git and release packages. Published citations must
+work without local files.
 
 ## Development
 

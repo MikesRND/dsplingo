@@ -24,6 +24,13 @@
 - Corrected the source for [DSP-DELAY-002](dsplingo.md#dsp-delay-002)
   and fixed rounding in `wrap` at the interval boundaries in
   [DSP-PHASE-001](dsplingo.md#dsp-phase-001).
+- Clarified in [DSP-PWR-005](dsplingo.md#dsp-pwr-005) that real and complex signals
+  share one full-scale reference, and added the level with I and Q both at full scale.
+  The meaning is unchanged.
+- Specified the Nyquist component of a sampled analytic signal in [DSP-BB-002](dsplingo.md#dsp-bb-002).
+- Added a [conversion](dsplingo.md#conversions) for cross-correlation that shifts the second signal,
+  related to [DSP-CORR-003](dsplingo.md#dsp-corr-003).
+- Renamed Sources to [References](dsplingo.md#references) and limited it to textbooks and journal papers.
 - Numbered the nine main sections. Permanent convention links are unchanged.
 - Fixed GitHub math spacing and inequality markup in
   [DSP-XFRM-001](dsplingo.md#dsp-xfrm-001) through [DSP-XFRM-002](dsplingo.md#dsp-xfrm-002),

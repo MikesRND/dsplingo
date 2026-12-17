@@ -1,4 +1,5 @@
 /plan/
+/references/
 /build/
 /dist/
 *.egg-info/
