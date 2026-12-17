@@ -1,0 +1,74 @@
+"""Compare passband and envelope results with known spectral and power levels."""
+
+import numpy as np
+import pytest
+from scipy import signal  # pyrefly: ignore[untyped-import]
+
+from examples.downconversion import downconvert
+
+
+def test_carrier_and_delay():
+    """DSP-UNIT-005, DSP-BB-001, DSP-BB-002, DSP-BB-003, DSP-BB-004, DSP-BB-005, DSP-PWR-002."""
+    rate, fc, delay = 64, 12, 3
+    t = np.arange(rate) / rate
+    x_b = np.exp(2j * np.pi * 2 * t) + 0.5j * np.exp(-2j * np.pi * 3 * t)
+    angle = 2 * np.pi * fc * t
+    x_p = x_b.real * np.cos(angle) - x_b.imag * np.sin(angle)
+    x_a = signal.hilbert(x_p)
+    np.testing.assert_allclose(x_a, x_b * np.exp(1j * angle), atol=1e-14)
+    assert np.mean(x_b.real**2 + x_b.imag**2) == pytest.approx(1.25)
+    assert np.mean(x_p**2) == pytest.approx(0.625)
+
+    y_p = np.roll(x_p, delay)
+    y_b = signal.hilbert(y_p) * np.exp(-1j * angle)
+    rotation = np.exp(-2j * np.pi * fc * delay / rate)
+    np.testing.assert_allclose(y_b, np.roll(x_b, delay) * rotation, atol=1e-14)
+
+
+def test_graphion_downconversion():
+    """DSP-BB-001, DSP-BB-003. Both quadratures survive the mixer with half gain."""
+    filtered, recovered = downconvert(0.6 + 0.8j)
+    np.testing.assert_allclose(filtered, np.full(8, 0.3 + 0.4j))
+    np.testing.assert_allclose(recovered, np.full(8, 0.6 + 0.8j))
+
+
+def test_bandpass_noise():
+    """DSP-FREQ-002, DSP-NOISE-001. Integrate exact band powers using 1 Hz bins."""
+    rate, fc, width, n0 = 256, 64, 33, 0.25
+    offsets = np.arange(width) - width // 2
+    band = fc + offsets
+    # Equally likely circular shifts make distinct spectral bins uncorrelated.
+    shifts = np.arange(rate)
+    spectrum = np.zeros((rate, rate), dtype=complex)
+    spectrum[:, band] = np.exp(-2j * np.pi * np.outer(shifts, band) / rate) * np.sqrt(n0 / 2)
+    spectrum[:, -band] = spectrum[:, band].conj()
+    x_p = np.fft.ifft(spectrum, norm="forward").real
+    x_b = signal.hilbert(x_p) * np.exp(-2j * np.pi * fc * np.arange(rate) / rate)
+    assert np.mean(x_p**2) == pytest.approx(n0 * width)
+    for samples, density in [(x_b, 2 * n0), (x_b.real, n0), (x_b.imag, n0)]:
+        psd = np.mean(np.abs(np.fft.fft(samples, norm="forward")) ** 2, axis=0)
+        np.testing.assert_allclose(psd[offsets], density)
+        assert np.mean(np.abs(samples) ** 2) == pytest.approx(density * width)
+
+
+@pytest.mark.parametrize("samples_per_symbol", [4, 8])
+def test_symbol_energy_and_sample_snr(samples_per_symbol):
+    """DSP-NOISE-002, DSP-NOISE-003, DSP-NOISE-004. Two information bits per symbol."""
+    rate, n0 = 8_000, 1e-5
+    # Four equally probable outcomes of a proper, independent noise sample.
+    points = np.array([1 + 1j, 1 - 1j, -1 + 1j, -1 - 1j])
+    noise = points * np.sqrt(n0 * rate)
+    assert noise.mean() == pytest.approx(0)
+    assert np.mean(noise**2) == pytest.approx(0)
+    assert noise.var() == pytest.approx(2 * n0 * rate)
+    assert noise.real.var() == pytest.approx(noise.imag.var())
+
+    # Measure each constant symbol over whole carrier periods.
+    x_b = points[:, None] / np.sqrt(2)
+    x_p = np.real(x_b * 1j ** np.arange(samples_per_symbol))
+    es = np.mean(np.sum(x_p**2, axis=1)) / rate
+    eb = es / 2
+    assert eb == pytest.approx(samples_per_symbol / (4 * rate))
+    assert np.mean(np.abs(x_b) ** 2) * samples_per_symbol / rate == pytest.approx(2 * es)
+    snr = np.mean(np.abs(x_b) ** 2) / noise.var()
+    assert snr == pytest.approx(es / n0 / samples_per_symbol)

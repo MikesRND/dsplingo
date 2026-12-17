@@ -1,21 +1,27 @@
 # DSPlingo
 
-DSPlingo is a concise, versioned reference for engineers who write, review,
-and implement DSP systems, software, hardware, specifications and technical documents.
+DSPlingo is an arbitrary set of conventions for expressing and implementing
+DSP systems, algorithms, hardware, software, and technical documents.
+These are simply the conventions that I have found useful and convenient for
+myself over the course of my career and may not suit everyone.
+Feedback and suggestions are always welcome.
 
 It establishes shared terminology, notation, units, mathematical conventions,
-and reference levels so that independently authored documents can be
-interpreted consistently.
+and reference levels so that independently authored documents
+(by both humans and agents) can be interpreted consistently.
 
 Its purpose is to eliminate ambiguity, reduce repeated explanations, and
 facilitate agreement between mathematical descriptions and implementations
 while preserving engineering design freedom.
 
-**[Read the pilot](dsplingo.md)** · [Run the example](#run-the-example) · [Change history](CHANGELOG.md)
+It can also be used as a concise, versioned reference for engineers who write, review,
+and implement DSP systems, software, hardware, specifications and technical documents.
 
-The unreleased pilot covers phase, delay, convolution, and correlation.
-For a two-sample delay, it shows how a negative phase shift and a positive
-correlation lag describe the same observation.
+**[Read the reference](dsplingo.md)** · [Run the examples](#run-the-examples) · [Change history](CHANGELOG.md)
+
+The 40 conventions cover notation, sampling, bandwidth, Fourier analysis,
+phase, delay, convolution, correlation, passband and baseband signals,
+power, noise, and fixed point.
 
 ## Features, advantages, and benefits
 
@@ -49,18 +55,23 @@ A document can adopt individual entries or the entire reference. If a local
 choice affects interpretation, state it once and give the conversion where
 the two conventions meet.
 
-## Run the example
+## Run the examples
 
-The Python package requires Python 3.14 or later. Run the example from
-the repository root with [uv](https://docs.astral.sh/uv/).
+Run these from the repository root with [uv](https://docs.astral.sh/uv/)
+and Python 3.14 or later.
 
 ~~~sh
 uv run examples/delay_correlation.py
+uv run examples/downconversion.py
+uv run examples/fixed_point.py
 ~~~
 
-The [example](examples/delay_correlation.py) reports the delay, the same
-phase in two intervals, and the correlation peak before and after a
-quarter-turn rotation.
+- [Delay and correlation](examples/delay_correlation.py) shows how a two-sample
+  delay gives a negative phase shift and a positive correlation lag.
+- [Downconversion](examples/downconversion.py) recovers both quadratures of a
+  real tone and shows where the factor of two enters.
+- [Fixed point](examples/fixed_point.py) compares 0 dB re 1 with one-axis
+  full scale, then illustrates rounding and signed and unsigned phase words.
 
 With [just](https://just.systems/) installed, run `just check` to check
 formatting, lint, types, numerical results, and the reference.

@@ -5,7 +5,7 @@ export CONVENTIONAL_SUBJECT := '^(feat|fix|docs|style|refactor|perf|test|build|c
 default:
     @just --list
 
-# Run the local pilot checks without rewriting files.
+# Check the reference and Python code without rewriting files.
 check:
     uv run --locked ruff format --check src examples tests scripts
     uv run --locked ruff check .
