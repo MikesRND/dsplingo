@@ -25,6 +25,25 @@ def test_carrier_and_delay():
     np.testing.assert_allclose(y_b, np.roll(x_b, delay) * rotation, atol=1e-14)
 
 
+def test_equivalent_baseband_filter():
+    """DSP-BB-001, DSP-BB-006. Check complex gain on both sides of the carrier."""
+    rate, fc = 64, 12
+    t = np.arange(rate) / rate
+    carrier = np.exp(2j * np.pi * fc * t)
+    lower = np.exp(-2j * np.pi * 3 * t)
+    upper = np.exp(2j * np.pi * 2 * t)
+    x_p = ((lower + upper) * carrier).real
+    h_b = (2 * lower + 1j * upper) / rate
+    h_p = (h_b * carrier).real
+
+    # Take one steady-state period of the real filter output.
+    y_p = np.convolve(np.tile(x_p, 2), h_p)[rate : 2 * rate]
+    y_b = signal.hilbert(y_p) * carrier.conj()
+    h_eq = np.fft.fft(h_p)[fc + np.array([-3, 2])]
+    np.testing.assert_allclose(h_eq, [1, 0.5j])
+    np.testing.assert_allclose(y_b, h_eq[0] * lower + h_eq[1] * upper, atol=1e-14)
+
+
 def test_graphion_downconversion():
     """DSP-BB-001, DSP-BB-003. Both quadratures survive the mixer with half gain."""
     filtered, recovered = downconvert(0.6 + 0.8j)
