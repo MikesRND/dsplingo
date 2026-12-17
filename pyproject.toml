@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dsplingo"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "A concise reference for DSP semantics and conventions with numerical examples."
 readme = "README.md"
 requires-python = ">=3.14"

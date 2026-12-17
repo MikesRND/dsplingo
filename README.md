@@ -45,18 +45,17 @@ Use these goals to evaluate proposed additions to DSPlingo.
 Open the [Convention Index](dsplingo.md#convention-index) at the release
 you use and copy the link on the ID. Cite the title, ID, and DSPlingo
 version. The link survives title changes, and the release preserves the
-meaning you cited. Until the first tag, use “unreleased pilot”.
+meaning you cited.
 
 > This specification follows [Correlation lag](dsplingo.md#dsp-corr-001)
-> (DSP-CORR-001, DSPlingo unreleased pilot). For a copy of an isolated
+> (DSP-CORR-001, DSPlingo v0.1.0). For a copy of an isolated
 > pulse delayed by a positive integer number of samples, the correlation
 > magnitude peaks at that positive lag.
 
 [Defined Terms](dsplingo.md#defined-terms) lists the vocabulary. Each term has
 one meaning, given where it appears in bold. To adopt it, name the version.
 
-> Terms listed in DSPlingo Defined Terms (unreleased pilot) have those
-> meanings here.
+> Terms listed in DSPlingo v0.1.0 Defined Terms have those meanings here.
 
 A document can adopt individual conventions or the entire reference. If a local
 choice affects interpretation, state it once and give the conversion where
@@ -122,6 +121,6 @@ for each change and submit it through a PR.
 
 ## Versioning
 
-The first draft tag is planned as `v0.1.0`. After `v1.0.0`, a change in
+The first draft is `v0.1.0`. After `v1.0.0`, a change in
 meaning increments the major version, a compatible addition increments
 the minor version, and an editorial correction increments the patch version.

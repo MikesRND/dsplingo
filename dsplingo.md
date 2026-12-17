@@ -1,6 +1,6 @@
 # DSPlingo — DSP Semantics and Conventions
 
-**Unreleased pilot** · [Convention Index](#convention-index) · [Defined Terms](#defined-terms) · [Conversions](#conversions) · [References](#references)
+**v0.1.0** · [Convention Index](#convention-index) · [Defined Terms](#defined-terms) · [Conversions](#conversions) · [References](#references)
 
 Adopt the conventions you need. State local choices where they affect
 interpretation and give the conversion at each interface.
