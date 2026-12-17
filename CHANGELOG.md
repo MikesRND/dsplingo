@@ -1,6 +1,6 @@
 # DSPlingo change history
 
-## v0.2.0 (unreleased)
+## v0.2.0
 
 The reference now has 42 conventions and 49 defined terms.
 
