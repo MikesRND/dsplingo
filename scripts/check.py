@@ -11,7 +11,9 @@ RULE = re.compile(r'^<a name="(dsp-[a-z]+-\d{3})"></a>\s+### (.+)$', re.MULTILIN
 ANCHOR = re.compile(r'<a name="([^"]+)"></a>')
 LINK = re.compile(r"\]\(([^)]+)\)")
 MATH = re.compile(r"\$\$(.+?)\$\$|\$([^$\n]+)\$", re.DOTALL)
-UNSAFE = re.compile(r"\^\*|\\[{}]|\\operatorname\b")
+# Use \thinspace, \lt and \gt to preserve spacing and comparisons on GitHub.
+# GitHub can collapse equations containing \tag into a narrow column.
+UNSAFE = re.compile(r"\^\*|\\[{},]|\\(?:operatorname|tag)\b|[<>]")
 
 
 def markdown(text: str) -> str:

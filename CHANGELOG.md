@@ -24,3 +24,9 @@
 - Corrected the source for [DSP-DELAY-002](dsplingo.md#dsp-delay-002)
   and fixed rounding in `wrap` at the interval boundaries in
   [DSP-PHASE-001](dsplingo.md#dsp-phase-001).
+- Numbered the nine main sections. Permanent convention links are unchanged.
+- Fixed GitHub math spacing and inequality markup in
+  [DSP-XFRM-001](dsplingo.md#dsp-xfrm-001) through [DSP-XFRM-002](dsplingo.md#dsp-xfrm-002),
+  [DSP-BB-001](dsplingo.md#dsp-bb-001) through [DSP-BB-004](dsplingo.md#dsp-bb-004),
+  [DSP-PWR-001](dsplingo.md#dsp-pwr-001), [DSP-FIXED-001](dsplingo.md#dsp-fixed-001),
+  and the [conversion table](dsplingo.md#conversions).

@@ -5,7 +5,7 @@
 Adopt the conventions you need. State local choices where they affect
 interpretation and give the conversion at each interface.
 
-## Notation and units
+## 1. Notation and units
 
 <a name="dsp-unit-001"></a>
 
@@ -43,7 +43,7 @@ Use $x$ for the reference and $y$ for the observation. Write $x_p$ for a
 real passband signal, $x_a$ for its analytic signal, and $x_b$ for its
 complex baseband envelope.
 
-## Frequency and bandwidth
+## 2. Frequency and bandwidth
 
 <a name="dsp-freq-001"></a>
 
@@ -70,7 +70,7 @@ Name the measure, such as spectral support, 3 dB, null-to-null, occupied
 bandwidth (state the power percentage), or equivalent noise bandwidth
 (state the reference gain and whether the integral is one-sided or two-sided).
 
-## Fourier transforms
+## 3. Fourier transforms
 
 <a name="dsp-xfrm-001"></a>
 
@@ -79,8 +79,8 @@ bandwidth (state the power percentage), or equivalent noise bandwidth
 Use frequency in Hz. The forward and inverse integrals have unit scale.
 
 $$
-X(f)=\int_{-\infty}^{\infty} x(t)e^{-j2\pi ft}\,dt,\qquad
-x(t)=\int_{-\infty}^{\infty} X(f)e^{j2\pi ft}\,df.
+X(f)=\int_{-\infty}^{\infty} x(t)e^{-j2\pi ft}\thinspace dt,\qquad
+x(t)=\int_{-\infty}^{\infty} X(f)e^{j2\pi ft}\thinspace df.
 $$
 
 <a name="dsp-xfrm-002"></a>
@@ -91,7 +91,7 @@ The DTFT is periodic in $\nu$ with period one. Invert over any one period.
 
 $$
 X(\nu)=\sum_{n=-\infty}^{\infty}x[n]e^{-j2\pi\nu n},\qquad
-x[n]=\int_{-1/2}^{1/2}X(\nu)e^{j2\pi\nu n}\,d\nu.
+x[n]=\int_{-1/2}^{1/2}X(\nu)e^{j2\pi\nu n}\thinspace d\nu.
 $$
 
 <a name="dsp-xfrm-003"></a>
@@ -119,7 +119,7 @@ phasor with no further scaling.
 | $T$ seconds | $e^{-j2\pi kt/T}$ | $e^{j2\pi kt/T}$ | All integer $k$ |
 | $N$ samples | $e^{-j2\pi kn/N}$ | $e^{j2\pi kn/N}$ | $k=0,\ldots,N-1$ |
 
-## Phase and delay
+## 4. Phase and delay
 
 <a name="dsp-phase-001"></a>
 
@@ -158,7 +158,7 @@ Both delays are in seconds.
 | Phase delay | $-\phi_H(f)/f$ | Phase defined and $f\ne 0$ |
 | Group delay | $-d\phi_H(f)/df$ | Phase differentiable at $f$ |
 
-## Convolution and correlation
+## 5. Convolution and correlation
 
 <a name="dsp-conv-001"></a>
 
@@ -208,13 +208,13 @@ $$
 R_{yx}[\ell]=\mathbb{E}\lbrace y[n+\ell]x^\ast[n]\rbrace.
 $$
 
-## Passband and complex baseband
+## 6. Passband and complex baseband
 
 <a name="dsp-bb-001"></a>
 
 ### Amplitude-preserving envelope
 
-At carrier frequency $f_c>0$, use $x_b=I+jQ$. A constant envelope of
+At carrier frequency $f_c \gt 0$, use $x_b=I+jQ$. A constant envelope of
 magnitude $A$ gives a real sinusoid of peak amplitude $A$.
 
 $$
@@ -227,7 +227,7 @@ $$
 ### Analytic signal
 
 Use $x_a=x_p+j\mathcal{H}\lbrace x_p\rbrace$ with Hilbert response
-$-j\,\mathrm{sgn}(f)$. This doubles positive-frequency amplitudes,
+$-j\thinspace\mathrm{sgn}(f)$. This doubles positive-frequency amplitudes,
 removes negative frequencies, and preserves DC.
 
 <a name="dsp-bb-003"></a>
@@ -240,7 +240,7 @@ For analytic input, use
 $x_b(t)=x_a(t)e^{-j2\pi f_ct}$ directly.
 
 $$
-x_b(t)=2\,\mathrm{LPF}\lbrace x_p(t)e^{-j2\pi f_ct}\rbrace.
+x_b(t)=2\thinspace\mathrm{LPF}\lbrace x_p(t)e^{-j2\pi f_ct}\rbrace.
 $$
 
 <a name="dsp-bb-004"></a>
@@ -249,8 +249,8 @@ $$
 
 For separated positive and negative bands, the long-term mean-square
 powers satisfy $P_p=P_b/2$. For envelope support within $[-B/2,B/2]$,
-$B/2<f_c$ suffices. For direct sampling in the first Nyquist zone,
-also require $f_c+B/2<f_s/2$.
+$B/2 \lt f_c$ suffices. For direct sampling in the first Nyquist zone,
+also require $f_c+B/2 \lt f_s/2$.
 
 ![Two mirrored real passbands each have width B. The complex envelope occupies one band of width B centered on zero.](diagrams/passband-baseband.drawio.svg)
 
@@ -265,13 +265,13 @@ $$
 y_b(t)=x_b(t-\tau)e^{-j2\pi f_c\tau}.
 $$
 
-## Energy, power and level
+## 7. Energy, power and level
 
 <a name="dsp-pwr-001"></a>
 
 ### Signal energy
 
-Use $E=\int_{-\infty}^{\infty}\lvert x(t)\rvert^2\,dt$ for a waveform and
+Use $E=\int_{-\infty}^{\infty}\lvert x(t)\rvert^2\thinspace dt$ for a waveform and
 $E_d=\sum_n\lvert x[n]\rvert^2$ for a sequence. For uniform samples,
 use $T_s E_d$ to approximate the waveform energy.
 
@@ -307,7 +307,7 @@ is the declared full-scale amplitude of one axis. A complex tone of that
 magnitude reads 0 dBFS. A real sine of that peak reads $-3.01$ dBFS
 over whole periods.
 
-## Noise
+## 8. Noise
 
 <a name="dsp-noise-001"></a>
 
@@ -350,14 +350,14 @@ With $M$ samples per symbol and complex noise density $2N_0$ across
 the full Nyquist interval, the linear baseband sample SNR is $(E_s/N_0)/M$.
 Distinguish theoretical values from estimates.
 
-## Fixed point
+## 9. Fixed point
 
 <a name="dsp-fixed-001"></a>
 
 ### Integer encoding and scale
 
 For uniform zero-offset scaling, $x=q s$ with stored integer $q$ and
-step $s>0$. State the encoding, word length $W$, and step.
+step $s \gt 0$. State the encoding, word length $W$, and step.
 Binary scaling with $F$ fractional bits uses $s=2^{-F}$.
 
 <a name="dsp-fixed-002"></a>
@@ -418,7 +418,7 @@ this margin.
 | Angular frequency $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
 | Digital frequency $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
 | Symmetric band with half-width $b$ | $B=2b$ |
-| Power-preserving envelope $u$ | $x_b=\sqrt{2}\,u$ for the same carrier convention |
+| Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier convention |
 | One-sided PSD of a real signal | Halve the interior density and mirror it. Keep DC and any Nyquist bin once. |
 | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same peak reference |
 
