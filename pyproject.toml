@@ -7,6 +7,8 @@ name = "dsplingo"
 version = "0.1.0"
 description = "A concise reference for DSP semantics and conventions with numerical examples."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = ["numpy>=2.5"]
 

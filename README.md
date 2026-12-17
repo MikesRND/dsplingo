@@ -124,3 +124,7 @@ for each change and submit it through a PR.
 The first draft is `v0.1.0`. After `v1.0.0`, a change in
 meaning increments the major version, a compatible addition increments
 the minor version, and an editorial correction increments the patch version.
+
+## License
+
+The reference, drawings, and code are licensed under [Apache-2.0](LICENSE).
