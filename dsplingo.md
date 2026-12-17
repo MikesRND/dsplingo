@@ -1,21 +1,26 @@
 # DSPlingo — DSP Semantics and Conventions
 
-**v0.1.0** · [Convention Index](#convention-index) · [Defined Terms](#defined-terms) · [Conversions](#conversions) · [References](#references)
+**v0.2.0** · [Convention Index](#convention-index) · [Defined Terms](#defined-terms) · [Conversions](#conversions) · [References](#references)
 
 Adopt the conventions you need. State local choices where they affect
 interpretation and give the conversion at each interface.
 
-A term in **bold** is defined where it appears and keeps that meaning
+In the conventions, bold marks a term’s definition. That meaning applies
 throughout DSPlingo. [Defined Terms](#defined-terms) links to each definition.
 
 ## 1. Notation and units
 
 <a name="dsp-unit-001"></a>
 
-### Frequency, time and phase
+### Frequency, time, and phase
 
 Express **frequency** $f$ in Hz, time $t$ and [delay](#dsp-delay-001) $\tau$ in seconds,
 and **phase** $\phi$ in cycles. One cycle is $2\pi$ radians.
+
+Where the total [unwrapped phase](#dsp-phase-001) $\phi(t)$ is differentiable,
+**instantaneous frequency** $f_{\mathrm{inst}}(t)$ is $d\phi(t)/dt$ in Hz.
+Differentiating unwrapped phase relative to a [carrier reference](#dsp-bb-001)
+at $f_c$ gives $f_{\mathrm{inst}}(t)-f_c$.
 
 <a name="dsp-unit-002"></a>
 
@@ -71,8 +76,12 @@ bin occurs once at $-f_s/2$.
 
 Measure **bandwidth** $B$ in Hz on the positive-frequency side for real signals
 and across the full band for complex signals. A symmetric real passband
-has positive edges $f_c\pm B/2$. Its
-[amplitude-preserving envelope](#dsp-bb-001) $x_b$ spans $[-B/2,B/2]$.
+centered at [carrier frequency](#dsp-bb-001) $f_c$ has positive edges
+$f_c\pm B/2$. Its [amplitude-preserving envelope](#dsp-bb-001) $x_b$
+spans $[-B/2,B/2]$.
+
+A signal’s **spectral support** is the smallest closed set of frequencies
+outside which its spectrum vanishes.
 
 A real passband signal has **separated bands** when the spectrum of $x_b$,
 shifted up by $f_c$, lies entirely above DC. Its mirror then lies entirely
@@ -100,14 +109,17 @@ X(f)=\int_{-\infty}^{\infty} x(t)e^{-j2\pi ft}\thinspace dt,\qquad
 x(t)=\int_{-\infty}^{\infty} X(f)e^{j2\pi ft}\thinspace df.
 $$
 
-For a linear time-invariant system, the **frequency response** $H$ is the
-Fourier transform of the impulse response $h$, where that transform exists.
+For a linear time-invariant system initially at rest, the **impulse response** $h$
+is the output for a unit impulse at time zero. The **frequency response** $H$
+is the Fourier transform of $h$ where that transform exists.
 
 <a name="dsp-xfrm-002"></a>
 
 ### Discrete-time Fourier transform
 
 The DTFT is periodic in $\nu$ with period one. Invert over any one period.
+When comparing $X(f)$ with $X(\nu)$, label the continuous-time transform
+and the DTFT explicitly.
 
 $$
 X(\nu)=\sum_{n=-\infty}^{\infty}x[n]e^{-j2\pi\nu n},\qquad
@@ -143,7 +155,7 @@ unit phasor with no further scaling.
 
 <a name="dsp-phase-001"></a>
 
-### Wrapped phase
+### Wrapped and unwrapped phase
 
 To express phase $\phi$ in the half-open interval $[a,a+1)$, use
 
@@ -154,6 +166,16 @@ $$
 State the interval. Prefer $[-1/2,1/2)$ for differences and use $[0,1)$
 when convenient for cycle position. A shift of $-0.25$ cycles is the same
 rotation as $0.75$ cycles.
+
+For $z=I+jQ\ne 0$, take the four-quadrant angle in radians, convert to
+cycles, and wrap to the stated interval. Phase is undefined at zero.
+
+$$
+\mathrm{phase}_a(z)=\mathrm{wrap}_a\left(\frac{\mathrm{atan2}(Q,I)}{2\pi}\right).
+$$
+
+On an interval where phase is defined, **unwrapped phase** varies
+continuously and agrees with wrapped phase modulo one cycle.
 
 <a name="dsp-delay-001"></a>
 
@@ -171,13 +193,17 @@ $$
 
 ### Phase and group delay
 
-Use the unwrapped phase $\phi_H(f)$ of the
+Use the [unwrapped phase](#dsp-phase-001) $\phi_H(f)$ of the
 [frequency response](#dsp-xfrm-001) in cycles. Both delays are in seconds.
 
 | Quantity | Value | Condition |
 |---|---|---|
-| Phase delay | $-\phi_H(f)/f$ | Phase defined and $f\ne 0$ |
-| Group delay | $-d\phi_H(f)/df$ | Phase differentiable at $f$ |
+| **Phase delay** | $-\phi_H(f)/f$ | Phase defined and $f\ne 0$ |
+| **Group delay** | $-d\phi_H(f)/df$ | Phase differentiable at $f$ |
+
+When reporting phase delay, state a reference frequency and its unwrapped
+phase for each band over which phase is continuous. Adding one cycle to
+the phase changes phase delay by $-1/f$ seconds and leaves group delay unchanged.
 
 ## 5. Convolution and correlation
 
@@ -239,10 +265,12 @@ $$
 
 ### Amplitude-preserving envelope
 
-At carrier frequency $f_c \gt 0$, use the **carrier reference**
-$e^{j2\pi f_ct}$, whose phase is zero at the chosen origin $t=0$, and the
-**amplitude-preserving envelope** $x_b$ with $x_b=I+jQ$. A constant $x_b$ of
-magnitude $A$ gives a real sinusoid of peak amplitude $A$.
+At a positive **carrier frequency** $f_c$, the default **carrier reference**
+$e^{j2\pi f_ct}$ is a unit phasor with zero phase at $t=0$. Equations in
+this section use that reference unless stated otherwise.
+
+Use the **amplitude-preserving envelope** $x_b$ with $x_b=I+jQ$. A constant
+$x_b$ of magnitude $A$ gives a real sinusoid of peak amplitude $A$.
 
 $$
 x_p(t)=\mathrm{Re}\lbrace x_b(t)e^{j2\pi f_ct}\rbrace
@@ -265,7 +293,8 @@ frequency to preserve content there as well.
 ### Downconversion gain
 
 For [separated bands](#dsp-freq-002), multiply the real passband signal by
-$e^{-j2\pi f_ct}$, low-pass filter with unity gain over the band of $x_b$
+the conjugate of the default [carrier reference](#dsp-bb-001),
+low-pass filter with unity gain over the band of $x_b$
 and zero gain over the image, and double the result.
 For the analytic signal, use
 $x_b(t)=x_a(t)e^{-j2\pi f_ct}$ directly.
@@ -273,6 +302,9 @@ $x_b(t)=x_a(t)e^{-j2\pi f_ct}$ directly.
 $$
 x_b(t)=2\thinspace\mathrm{LPF}\lbrace x_p(t)e^{-j2\pi f_ct}\rbrace.
 $$
+
+To express $x_b$ in another reference, apply the
+[change of carrier reference](#dsp-bb-007) to the result.
 
 <a name="dsp-bb-004"></a>
 
@@ -302,17 +334,46 @@ $$
 
 For a real linear time-invariant system with frequency response $H_p$,
 assume [separated bands](#dsp-freq-002) and a common
-[carrier reference](#dsp-bb-001) at input and output. At frequency offset $f$
-from the carrier, within the band of $X_b$,
+[carrier reference](#dsp-bb-001) at input and output. For baseband frequency
+$f$ within the band of $X_b$,
 
 $$
 H_{\mathrm{eq}}(f)=H_p(f_c+f),\qquad Y_b(f)=H_{\mathrm{eq}}(f)X_b(f).
 $$
 
-If $H_b$ is the transform of the [amplitude-preserving envelope](#dsp-bb-001)
-of the system’s bandpass impulse response, then $H_{\mathrm{eq}}=H_b/2$ in that band.
+Form the [amplitude-preserving envelope](#dsp-bb-001) of the bandpass
+[impulse response](#dsp-xfrm-001) with zero carrier phase at the impulse,
+even if the signals share another initial phase. Its transform $H_b$
+gives $H_{\mathrm{eq}}=H_b/2$ in that band.
 
-## 7. Energy, power and level
+<a name="dsp-bb-007"></a>
+
+### Change of carrier reference
+
+Express two [carrier references](#dsp-bb-001) at constant frequencies
+on a common time axis $t$ with the same origin and rate. Measure both
+offsets as reference 2 minus reference 1. The **carrier frequency offset**
+$\Delta f$ is the frequency difference in Hz. The **carrier phase offset**
+$\phi_0$ is the phase difference in cycles at $t=0$.
+
+To express the same signal relative to reference 2, rotate its
+amplitude-preserving envelope by $-(\Delta f t+\phi_0)$ cycles.
+
+$$
+x_{b,2}(t)=x_{b,1}(t)e^{-j2\pi(\Delta f t+\phi_0)}.
+$$
+
+A receiver reference 1 Hz higher makes a constant nonzero envelope rotate
+clockwise once per second.
+
+For a [delayed copy](#dsp-bb-005), use the original carrier frequency $f_c$
+for the delay rotation and observation time $t$ for the reference change.
+
+$$
+y_{b,2}(t)=x_{b,1}(t-\tau)e^{-j2\pi f_c\tau}e^{-j2\pi(\Delta f t+\phi_0)}.
+$$
+
+## 7. Energy, power, and level
 
 <a name="dsp-pwr-001"></a>
 
@@ -505,16 +566,17 @@ alone cannot establish this margin.
 
 Where a source uses angular units, convert with the table above.
 
-- **Units, sampling and Fourier analysis.** Oppenheim, Willsky and Nawab, [*Signals and Systems*](https://www.pearson.com/en-us/subject-catalog/p/signals-and-systems/P200000003155), 2nd ed., chapters 3–5 and 7.
+- **Units, sampling, and Fourier analysis.** Oppenheim, Willsky, and Nawab, [*Signals and Systems*](https://www.pearson.com/en-us/subject-catalog/p/signals-and-systems/P200000003155), 2nd ed., chapters 3–5 and 7.
 - **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Problem 8.60 gives Parseval’s relation for the DFT. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above. Equation (4.14b) in the 3rd edition uses “Nyquist frequency” for the highest frequency in the signal. DSPlingo uses it for $f_s/2$.
 - **Equivalent noise bandwidth.** Harris, [“On the use of windows for harmonic analysis with the discrete Fourier transform”](https://doi.org/10.1109/PROC.1978.10837), *Proc. IEEE*, 66(1), 1978.
 - **Phase and delay.** Oppenheim and Verghese, *Signals, Systems and Inference*, Pearson, 2016, chapter 2.
+- **Phase and instantaneous frequency.** In Oppenheim and Schafer, 3rd ed., equations (5.5)–(5.6) give principal phase in $(-\pi,\pi]$ and the ambiguity in multiples of $2\pi$. The chirp example (10.20) gives instantaneous frequency in rad/s.
 - **Convolution and correlation.** Proakis and Manolakis, [*Digital Signal Processing*](https://www.pearson.com/en-gb/subject-catalog/p/digital-signal-processing-pearson-new-international-edition/P200000005255?view=educator), 4th ed., sections 2.3, 2.6, and 5.3.
 - **Analytic signals.** Marple, [“Computing the discrete-time ‘analytic’ signal via FFT”](https://doi.org/10.1109/78.782222), *IEEE Trans. Signal Processing*, 47(9), 1999.
 - **Downconversion.** Lyons, [*Understanding Digital Signal Processing*](https://www.informit.com/store/understanding-digital-signal-processing-9780131089891), 2nd ed., Prentice Hall, 2004, section 8.7. Lyons mixes a real input with no gain. DSPlingo doubles the filtered result.
-- **Energy, power, random signals, baseband filtering and noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2. Section 2.1–4 uses the impulse response envelope and includes $1/2$ in the output equation.
-- **Phase noise.** Rubiola and Vernotte, [“The Companion of Enrico’s Chart for Phase Noise and Two-Sample Variances”](https://doi.org/10.1109/TMTT.2023.3238267), *IEEE Trans. Microwave Theory and Techniques*, 71(7), 2023, equation (4). Their $\varphi$ denotes phase in radians ($\theta$ here).
-- **Quantization.** Widrow, Kollár and Liu, [“Statistical theory of quantization”](https://doi.org/10.1109/19.492748), *IEEE Trans. Instrumentation and Measurement*, 45(2), 1996.
+- **Energy, power, random signals, baseband filtering, and noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2. Section 2.1–4 uses the impulse response envelope and includes $1/2$ in the output equation.
+- **Phase noise.** Rubiola and Vernotte, [“The Companion of Enrico’s Chart for Phase Noise and Two-Sample Variances”](https://doi.org/10.1109/TMTT.2023.3238267), *IEEE Trans. Microwave Theory and Techniques*, 71(7), 2023, equation (4). Their $\varphi$ denotes phase in radians ($\theta$ here). Equation (10) converts phase fluctuations in radians to frequency fluctuations in Hz.
+- **Quantization.** Widrow, Kollár, and Liu, [“Statistical theory of quantization”](https://doi.org/10.1109/19.492748), *IEEE Trans. Instrumentation and Measurement*, 45(2), 1996.
 
 The dBFS reference power is a DSPlingo convention.
 
@@ -526,6 +588,9 @@ The dBFS reference power is a DSPlingo convention.
 | analytic signal $x_a$ | [DSP-BB-002](#dsp-bb-002) |
 | bandwidth $B$ | [DSP-FREQ-002](#dsp-freq-002) |
 | bit energy $E_b$ | [DSP-NOISE-003](#dsp-noise-003) |
+| carrier frequency $f_c$ | [DSP-BB-001](#dsp-bb-001) |
+| carrier frequency offset $\Delta f$ | [DSP-BB-007](#dsp-bb-007) |
+| carrier phase offset $\phi_0$ | [DSP-BB-007](#dsp-bb-007) |
 | carrier reference $e^{j2\pi f_ct}$ | [DSP-BB-001](#dsp-bb-001) |
 | correlation sum $r_{yx}[\ell]$ | [DSP-CORR-001](#dsp-corr-001) |
 | dB re 1 | [DSP-PWR-004](#dsp-pwr-004) |
@@ -537,7 +602,10 @@ The dBFS reference power is a DSPlingo convention.
 | frequency $f$ | [DSP-UNIT-001](#dsp-unit-001) |
 | frequency response $H$ | [DSP-XFRM-001](#dsp-xfrm-001) |
 | full-scale amplitude $A_{\mathrm{FS}}$ | [DSP-PWR-005](#dsp-pwr-005) |
+| group delay | [DSP-DELAY-002](#dsp-delay-002) |
 | I/Q component | [DSP-UNIT-004](#dsp-unit-004) |
+| impulse response $h$ | [DSP-XFRM-001](#dsp-xfrm-001) |
+| instantaneous frequency $f_{\mathrm{inst}}(t)$ | [DSP-UNIT-001](#dsp-unit-001) |
 | lag $\ell$ | [DSP-CORR-001](#dsp-corr-001) |
 | normalized frequency $\nu$ | [DSP-UNIT-003](#dsp-unit-003) |
 | Nyquist frequency | [DSP-FREQ-001](#dsp-freq-001) |
@@ -546,6 +614,7 @@ The dBFS reference power is a DSPlingo convention.
 | one-sided PSD | [DSP-PWR-003](#dsp-pwr-003) |
 | passband noise density $N_0$ | [DSP-NOISE-001](#dsp-noise-001) |
 | phase $\phi$ | [DSP-UNIT-001](#dsp-unit-001) |
+| phase delay | [DSP-DELAY-002](#dsp-delay-002) |
 | phase word | [DSP-FIXED-006](#dsp-fixed-006) |
 | power $P$ | [DSP-PWR-002](#dsp-pwr-002) |
 | power spectral density | [DSP-PWR-003](#dsp-pwr-003) |
@@ -558,16 +627,18 @@ The dBFS reference power is a DSPlingo convention.
 | sample rate $f_s$ | [DSP-UNIT-002](#dsp-unit-002) |
 | separated bands | [DSP-FREQ-002](#dsp-freq-002) |
 | signal energy | [DSP-PWR-001](#dsp-pwr-001) |
+| spectral support | [DSP-FREQ-002](#dsp-freq-002) |
 | stored integer $q$ | [DSP-FIXED-001](#dsp-fixed-001) |
 | symbol energy $E_s$ | [DSP-NOISE-003](#dsp-noise-003) |
 | two-sided PSD | [DSP-PWR-003](#dsp-pwr-003) |
 | unit phasor $e^{j2\pi\phi}$ | [DSP-UNIT-004](#dsp-unit-004) |
+| unwrapped phase | [DSP-PHASE-001](#dsp-phase-001) |
 
 ## Convention Index
 
 | ID | Convention |
 |---|---|
-| [DSP-UNIT-001](#dsp-unit-001) | Frequency, time and phase |
+| [DSP-UNIT-001](#dsp-unit-001) | Frequency, time, and phase |
 | [DSP-UNIT-002](#dsp-unit-002) | Uniform sampling |
 | [DSP-UNIT-003](#dsp-unit-003) | Normalized frequency |
 | [DSP-UNIT-004](#dsp-unit-004) | Phasor rotation |
@@ -579,7 +650,7 @@ The dBFS reference power is a DSPlingo convention.
 | [DSP-XFRM-002](#dsp-xfrm-002) | Discrete-time Fourier transform |
 | [DSP-XFRM-003](#dsp-xfrm-003) | Discrete Fourier transform |
 | [DSP-XFRM-004](#dsp-xfrm-004) | Fourier series |
-| [DSP-PHASE-001](#dsp-phase-001) | Wrapped phase |
+| [DSP-PHASE-001](#dsp-phase-001) | Wrapped and unwrapped phase |
 | [DSP-DELAY-001](#dsp-delay-001) | Positive delay |
 | [DSP-DELAY-002](#dsp-delay-002) | Phase and group delay |
 | [DSP-CONV-001](#dsp-conv-001) | Linear convolution |
@@ -592,6 +663,7 @@ The dBFS reference power is a DSPlingo convention.
 | [DSP-BB-004](#dsp-bb-004) | Passband and envelope power |
 | [DSP-BB-005](#dsp-bb-005) | Delay at a fixed carrier reference |
 | [DSP-BB-006](#dsp-bb-006) | Equivalent baseband filter |
+| [DSP-BB-007](#dsp-bb-007) | Change of carrier reference |
 | [DSP-PWR-001](#dsp-pwr-001) | Signal energy |
 | [DSP-PWR-002](#dsp-pwr-002) | Mean-square power |
 | [DSP-PWR-003](#dsp-pwr-003) | Power spectral density |

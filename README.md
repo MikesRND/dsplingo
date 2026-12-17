@@ -15,13 +15,13 @@ facilitate agreement between mathematical descriptions and implementations
 while preserving engineering design freedom.
 
 It can also be used as a concise, versioned reference for engineers who write, review,
-and implement DSP systems, software, hardware, specifications and technical documents.
+and implement DSP systems, software, hardware, specifications, and technical documents.
 
 **[Read the reference](dsplingo.md)** · [Run the examples](#run-the-examples) · [Change history](CHANGELOG.md)
 
-The 41 conventions cover notation, sampling, bandwidth, Fourier analysis,
+The 42 conventions cover notation, sampling, bandwidth, Fourier analysis,
 phase, delay, convolution, correlation, passband and baseband signals,
-power, noise, and fixed point.
+carrier references, power, noise, and fixed point.
 
 ## Features, advantages, and benefits
 
@@ -48,14 +48,15 @@ version. The link survives title changes, and the release preserves the
 meaning you cited.
 
 > This specification follows [Correlation lag](dsplingo.md#dsp-corr-001)
-> (DSP-CORR-001, DSPlingo v0.1.0). For a copy of an isolated
+> (DSP-CORR-001, DSPlingo v0.2.0). For a copy of an isolated
 > pulse delayed by a positive integer number of samples, the correlation
 > magnitude peaks at that positive lag.
 
-[Defined Terms](dsplingo.md#defined-terms) lists the vocabulary. Each term has
-one meaning, given where it appears in bold. To adopt it, name the version.
+[Defined Terms](dsplingo.md#defined-terms) links to all 49 terms. Each term
+has one meaning, defined in bold within a convention. To adopt the vocabulary,
+name the version.
 
-> Terms listed in DSPlingo v0.1.0 Defined Terms have those meanings here.
+> Terms listed in DSPlingo v0.2.0 Defined Terms have those meanings here.
 
 A document can adopt individual conventions or the entire reference. If a local
 choice affects interpretation, state it once and give the conversion where
@@ -74,8 +75,9 @@ uv run examples/fixed_point.py
 
 - [Delay and correlation](examples/delay_correlation.py) shows how a two-sample
   delay gives a negative phase shift and a positive correlation lag.
-- [Downconversion](examples/downconversion.py) recovers both I/Q components of a
-  real tone and shows where the factor of two enters.
+- [Downconversion](examples/downconversion.py) shows where the factor of two
+  enters and how a [change of carrier reference](dsplingo.md#dsp-bb-007)
+  rotates the recovered envelope.
 - [Fixed point](examples/fixed_point.py) compares dB re 1 with dBFS,
   then illustrates rounding and signed and unsigned phase words.
 
