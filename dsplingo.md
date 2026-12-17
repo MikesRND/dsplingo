@@ -266,6 +266,21 @@ $$
 y_b(t)=x_b(t-\tau)e^{-j2\pi f_c\tau}.
 $$
 
+<a name="dsp-bb-006"></a>
+
+### Equivalent baseband filter
+
+For a real linear time-invariant system with response $H_p$, assume
+separated signal bands and a common carrier reference at input and output.
+At offset $f$ in the envelope band,
+
+$$
+H_{\mathrm{eq}}(f)=H_p(f_c+f),\qquad Y_b(f)=H_{\mathrm{eq}}(f)X_b(f).
+$$
+
+If $H_b$ is the transform of the [amplitude-preserving envelope](#dsp-bb-001)
+of the system’s bandpass impulse response, then $H_{\mathrm{eq}}=H_b/2$ in that band.
+
 ## 7. Energy, power and level
 
 <a name="dsp-pwr-001"></a>
@@ -275,6 +290,13 @@ $$
 Use $E=\int_{-\infty}^{\infty}\lvert x(t)\rvert^2\thinspace dt$ for a waveform and
 $E_d=\sum_n\lvert x[n]\rvert^2$ for a sequence. For uniform samples,
 use $T_s E_d$ to approximate the waveform energy.
+
+For the $N$ samples transformed by the [DFT](#dsp-xfrm-003), Parseval’s relation gives
+
+$$
+\sum_{n=0}^{N-1}\lvert x[n]\rvert^2
+=\frac{1}{N}\sum_{k=0}^{N-1}\lvert X[k]\rvert^2.
+$$
 
 <a name="dsp-pwr-002"></a>
 
@@ -418,29 +440,31 @@ this margin.
 
 ## Conversions
 
-| Other convention | Conversion to DSPlingo |
-|---|---|
-| Phase $\theta$ in radians | $\phi=\theta/(2\pi)$ cycles |
-| Angular frequency $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
-| Digital frequency $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
-| Symmetric band with half-width $b$ | $B=2b$ |
-| Cross-correlation $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ of jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
-| Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier convention |
-| One-sided PSD of a real signal | Halve the interior density and mirror it. Keep DC and any Nyquist bin once. |
-| Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same peak reference |
+| Quantity | Other convention | DSPlingo |
+|---|---|---|
+| Phase | $\theta$ in radians | $\phi=\theta/(2\pi)$ cycles |
+| Frequency | $\Omega$ in rad/s | $f=\Omega/(2\pi)$ Hz |
+| Normalized frequency | $\omega$ in rad/sample | $\nu=\omega/(2\pi)$ cycles/sample |
+| Bandwidth | Symmetric band with half-width $b$ | $B=2b$ |
+| Cross-correlation | $\phi_{xy}[m]=\mathbb{E}\lbrace x[n]y[n+m]\rbrace$ for jointly wide-sense stationary real signals | $R_{yx}[\ell]=\phi_{xy}[\ell]$. Swap the subscripts and keep the lag sign. |
+| Complex envelope | Power-preserving envelope $u$ | $x_b=\sqrt{2}\thinspace u$ for the same carrier convention |
+| PSD of a real signal | One-sided density | Halve the interior density and mirror it. Keep DC and any Nyquist bin once. |
+| Phase noise | One-sided $S_{\theta,1}=2\mathcal{L}$ in rad²/Hz. Use linear $\mathcal{L}$. | Two-sided $S_{\phi,2}(f)=S_{\theta,1}(\lvert f\rvert)/(8\pi^2)$ in cycles²/Hz at nonzero modulation frequency $f$. |
+| Full-scale level | Full-scale sine defined as 0 dBFS | Subtract $10\log_{10}2$ dB for the same peak reference. |
 
 ## References
 
 Where a reference uses angular units, convert with the table above.
 
 - **Units, sampling and Fourier analysis.** Oppenheim, Willsky and Nawab, [*Signals and Systems*](https://www.pearson.com/en-us/subject-catalog/p/signals-and-systems/P200000003155), 2nd ed., chapters 3–5 and 7.
-- **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above.
+- **Discrete spectra.** Oppenheim and Schafer, *Discrete-Time Signal Processing*, 3rd ed., Pearson, 2010. Problem 8.60 gives Parseval’s relation for the DFT. Appendix A.3 uses the same cross-correlation order as DSPlingo. Equation (2.178) in the 1989 edition reverses the subscripts. Convert with the table above.
 - **Equivalent noise bandwidth.** Harris, [“On the use of windows for harmonic analysis with the discrete Fourier transform”](https://doi.org/10.1109/PROC.1978.10837), *Proc. IEEE*, 66(1), 1978.
 - **Phase and delay.** Oppenheim and Verghese, *Signals, Systems and Inference*, Pearson, 2016, chapter 2.
 - **Convolution and correlation.** Proakis and Manolakis, [*Digital Signal Processing*](https://www.pearson.com/en-gb/subject-catalog/p/digital-signal-processing-pearson-new-international-edition/P200000005255?view=educator), 4th ed., sections 2.3, 2.6, and 5.3.
 - **Analytic signals.** Marple, [“Computing the discrete-time ‘analytic’ signal via FFT”](https://doi.org/10.1109/78.782222), *IEEE Trans. Signal Processing*, 47(9), 1999.
 - **Down-conversion.** Lyons, [*Understanding Digital Signal Processing*](https://www.informit.com/store/understanding-digital-signal-processing-9780131089891), 2nd ed., Prentice Hall, 2004, section 8.7. Lyons mixes a real input with no gain. DSPlingo doubles the filtered result.
-- **Energy, power, random signals and baseband noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2.
+- **Energy, power, random signals, baseband filtering and noise.** Proakis and Salehi, [*Digital Communications*](https://glencoe.mheducation.com/sites/0072957166/information_center_view0/table_of_contents.html), 5th ed., chapter 2. Section 2.1–4 uses the impulse response envelope and includes $1/2$ in the output equation.
+- **Phase noise.** Rubiola and Vernotte, [“The Companion of Enrico’s Chart for Phase Noise and Two-Sample Variances”](https://doi.org/10.1109/TMTT.2023.3238267), *IEEE Trans. Microwave Theory and Techniques*, 71(7), 2023, equation (4). Their $\varphi$ denotes phase in radians ($\theta$ here).
 - **Quantization.** Widrow, Kollár and Liu, [“Statistical theory of quantization”](https://doi.org/10.1109/19.492748), *IEEE Trans. Instrumentation and Measurement*, 45(2), 1996.
 
 The dBFS reference is a DSPlingo convention.
@@ -473,6 +497,7 @@ The dBFS reference is a DSPlingo convention.
 | [DSP-BB-003](#dsp-bb-003) | Downconversion gain |
 | [DSP-BB-004](#dsp-bb-004) | Passband and envelope power |
 | [DSP-BB-005](#dsp-bb-005) | Delay at a fixed carrier reference |
+| [DSP-BB-006](#dsp-bb-006) | Equivalent baseband filter |
 | [DSP-PWR-001](#dsp-pwr-001) | Signal energy |
 | [DSP-PWR-002](#dsp-pwr-002) | Mean-square power |
 | [DSP-PWR-003](#dsp-pwr-003) | Power spectral density |

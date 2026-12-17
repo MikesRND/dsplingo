@@ -66,6 +66,13 @@ def test_dft_and_fourier_series():
     np.testing.assert_allclose(2 * np.real(c1 * carrier), waveform, atol=1e-14)
 
 
+@pytest.mark.parametrize(("length", "energy"), [(2, 5), (3, 7), (8, 7)])
+def test_dft_energy(length, energy):
+    """DSP-XFRM-003, DSP-PWR-001. Truncation drops energy while zero padding preserves it."""
+    spectrum = np.fft.fft([1, 2j, 1 - 1j], n=length)
+    assert np.sum(np.abs(spectrum) ** 2) / length == pytest.approx(energy)
+
+
 def test_density_and_noise_bandwidth():
     """DSP-FREQ-003, DSP-PWR-003. Integrate PSD in Hz and cycles/sample."""
     rate = 8_000
@@ -81,3 +88,14 @@ def test_density_and_noise_bandwidth():
     # The two-sided equivalent noise bandwidth of a unity-gain boxcar is fs / length.
     response = np.fft.fft(np.ones(8) / 8, 128)
     assert np.mean(np.abs(response) ** 2) * rate == pytest.approx(1_000)
+
+
+def test_phase_noise_density():
+    """DSP-UNIT-001, DSP-PWR-003. Convert a phase fluctuation measured in 1 Hz bins."""
+    rate = 64
+    theta = 0.02 * np.cos(2 * np.pi * 5 * np.arange(rate) / rate)
+    _, radians = signal.periodogram(theta, fs=rate)
+    _, cycles = signal.periodogram(theta / (2 * np.pi), fs=rate, return_onesided=False)
+    level = 10 ** (-40 / 10)  # -40 dBc/Hz in linear units
+    assert radians[5] == pytest.approx(2 * level)
+    np.testing.assert_allclose(cycles[[5, -5]], radians[5] / (8 * np.pi**2))

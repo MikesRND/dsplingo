@@ -31,6 +31,11 @@
 - Added a [conversion](dsplingo.md#conversions) for cross-correlation that shifts the second signal,
   related to [DSP-CORR-003](dsplingo.md#dsp-corr-003).
 - Renamed Sources to [References](dsplingo.md#references) and limited it to textbooks and journal papers.
+- Defined the equivalent baseband filter and its gain in [DSP-BB-006](dsplingo.md#dsp-bb-006).
+- Stated Parseval’s relation in [DSP-PWR-001](dsplingo.md#dsp-pwr-001) using
+  the DFT normalization from [DSP-XFRM-003](dsplingo.md#dsp-xfrm-003).
+- Organized [Conversions](dsplingo.md#conversions) by quantity and added the phase-noise
+  conversion for [DSP-UNIT-001](dsplingo.md#dsp-unit-001) and [DSP-PWR-003](dsplingo.md#dsp-pwr-003).
 - Numbered the nine main sections. Permanent convention links are unchanged.
 - Fixed GitHub math spacing and inequality markup in
   [DSP-XFRM-001](dsplingo.md#dsp-xfrm-001) through [DSP-XFRM-002](dsplingo.md#dsp-xfrm-002),

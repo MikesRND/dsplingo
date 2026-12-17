@@ -19,7 +19,7 @@ and implement DSP systems, software, hardware, specifications and technical docu
 
 **[Read the reference](dsplingo.md)** · [Run the examples](#run-the-examples) · [Change history](CHANGELOG.md)
 
-The 40 conventions cover notation, sampling, bandwidth, Fourier analysis,
+The 41 conventions cover notation, sampling, bandwidth, Fourier analysis,
 phase, delay, convolution, correlation, passband and baseband signals,
 power, noise, and fixed point.
 
